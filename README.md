@@ -237,6 +237,23 @@ Skrip kecil berasingan ini dihubungkan ke projek Google Cloud anda sendiri. Sist
 Jika lajur H sudah ada pautan bagi sesuatu soalan, skrip melangkaunya. Padanan dibuat ikut teks soalan,
 jadi jangan ubah teks soalan di Input Kuiz sebelum menjalankan skrip ini.
 
+### Pautan Kahoot, Wayground dan aktiviti lain (tab Pautan)
+
+Tampal pautan aktiviti luar dalam tab **Pautan**, satu baris setiap aktiviti:
+
+| Lajur | Isi | Contoh |
+|---|---|---|
+| A Tajuk | nama aktiviti yang murid nampak | `Kahoot Bab 2 Asas Nombor` |
+| B Pautan | pautan penuh bermula `https://` | `https://kahoot.it/challenge/01234567` |
+| C Kelas sasaran | `Semua` atau senarai kelas (kosong = semua) | `4 Bestari, 4 Cemerlang` |
+| D Buka | pilihan: dipaparkan mulai tarikh ini | `2026-11-17 08:00` |
+| E Tutup | pilihan: disembunyikan selepas tarikh ini | `2026-11-20 23:59` |
+
+Pautan dipaparkan di muka depan murid di bawah **🎮 Aktiviti lain**, dan dibuka dalam tab baharu. Jenis
+dikesan automatik (Kahoot, Wayground/Quizizz, Google Form, YouTube). Hanya pautan `https://` diterima.
+Gunakan pautan **tugasan / challenge** (bukan PIN permainan langsung) supaya murid boleh menjawab sendiri.
+Markah Kahoot/Wayground tidak direkodkan dalam sistem ini; lihat laporan di laman Kahoot/Wayground.
+
 ---
 
 ## Apa yang murid lihat

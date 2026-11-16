@@ -28,7 +28,7 @@
 
 const TAB = {
   MURID: 'Murid', KUIZ: 'Kuiz', INPUT: 'Input Kuiz', KUNCI: 'Kunci',
-  MARKAH: 'Markah', DRAF: 'Draf', IMPORT: 'Import Murid'
+  MARKAH: 'Markah', DRAF: 'Draf', IMPORT: 'Import Murid', PAUTAN: 'Pautan'
 };
 const HEAD = {
   'Murid': ['IDMurid', 'Nama', 'Kelas', 'PIN', 'Aktif'],
@@ -37,7 +37,8 @@ const HEAD = {
   'Kunci': ['QuizId', 'No', 'Jawapan', 'Markah'],
   'Markah': ['Masa', 'QuizId', 'IDMurid', 'Nama', 'Kelas', 'Cubaan', 'Markah', 'Jumlah', 'Peratus',
     'Masa diambil (saat)', 'Jawapan'],
-  'Draf': ['QuizId', 'IDMurid', 'Masa', 'Data']
+  'Draf': ['QuizId', 'IDMurid', 'Masa', 'Data'],
+  'Pautan': ['Tajuk', 'Pautan', 'Kelas sasaran', 'Buka', 'Tutup']
 };
 const FIRST_ROW = 7;
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -187,6 +188,32 @@ function kelasAll_() {
   const seen = {};
   muridAktif_().forEach(m => { if (!seen[norm_(m.kelas)]) seen[norm_(m.kelas)] = m.kelas; });
   return Object.keys(seen).map(k => seen[k]).sort((a, b) => a.localeCompare(b, 'ms', { numeric: true }));
+}
+
+// Tab Pautan: aktiviti luar (Kahoot, Wayground, dll.). Hanya pautan https:// diterima.
+function jenisPautan_(url) {
+  const h = (String(url).match(/^https:\/\/([^/?#]+)/i) || [])[1] || '';
+  if (/(^|\.)kahoot\.(it|com)$/i.test(h)) return 'Kahoot';
+  if (/(^|\.)(wayground|quizizz)\.com$/i.test(h)) return 'Wayground';
+  if (/(^|\.)(docs\.google\.com|forms\.gle)$/i.test(h)) return 'Google Form';
+  if (/(^|\.)(youtube\.com|youtu\.be)$/i.test(h)) return 'YouTube';
+  return 'Pautan';
+}
+
+function pautanAll_() {
+  return cached_('pautan', () => {
+    const sh = SpreadsheetApp.getActive().getSheetByName(TAB.PAUTAN);
+    if (!sh || sh.getLastRow() < 2) return [];
+    return sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().map(r => {
+      const url = String(r[1]).trim();
+      const kelas = String(r[2]).trim();
+      return {
+        tajuk: String(r[0]).trim() || 'Aktiviti', url: url, jenis: jenisPautan_(url),
+        kelas: !kelas || /^semua$/i.test(kelas) ? [] : kelas.split(/[,;\n]+/).map(norm_).filter(Boolean),
+        buka: toMs_(r[3]), tutup: toMs_(r[4])
+      };
+    }).filter(p => /^https:\/\/[^\s"'<>]+$/i.test(p.url) && p.url.length <= 2000);
+  });
 }
 
 function kuizAll_() {
@@ -414,7 +441,10 @@ function home_(req) {
   });
   const buka = out.filter(q => q.open).sort((a, b) => (a.tutup || 9e15) - (b.tutup || 9e15));
   const tutup = out.filter(q => !q.open).sort((a, b) => b.tutup - a.tutup).slice(0, 10);
-  return { ok: true, now: now, nama: m.nama, kelas: m.kelas, buka: buka, tutup: tutup };
+  const pautan = pautanAll_()
+    .filter(p => untukKelas_(p, m.kelas) && (p.buka == null || p.buka <= now) && (p.tutup == null || p.tutup > now))
+    .map(p => ({ tajuk: p.tajuk, url: p.url, jenis: p.jenis, tutup: p.tutup }));
+  return { ok: true, now: now, nama: m.nama, kelas: m.kelas, buka: buka, tutup: tutup, pautan: pautan };
 }
 
 /* ================================================================== */
@@ -978,7 +1008,7 @@ function kosongkanCache() {
 function onEdit(e) {
   try {
     const n = e && e.range && e.range.getSheet().getName();
-    if (n === TAB.MURID || n === TAB.KUIZ || n === TAB.KUNCI) bust_();
+    if (n === TAB.MURID || n === TAB.KUIZ || n === TAB.KUNCI || n === TAB.PAUTAN) bust_();
   } catch (err) { /* abaikan */ }
 }
 

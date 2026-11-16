@@ -431,6 +431,51 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await browser.close();
   });
 
+  await langkah('4o. Tab Pautan: Kahoot/Wayground di muka depan murid ikut kelas & tarikh; pautan tidak selamat ditolak', async () => {
+    const sh = g.ss.getSheetByName('Pautan');
+    assert(sh, 'tab Pautan dicipta oleh Sediakan Sheet');
+    assert.deepStrictEqual(g.rows('Pautan')[0], ['Tajuk', 'Pautan', 'Kelas sasaran', 'Buka', 'Tutup']);
+    const now = g.now();
+    const D = ms => new g.Date(ms);
+    [
+      ['Kahoot Bab 2', 'https://kahoot.it/challenge/01234567', 'Semua', '', D(now + 864e5 * 3)],
+      ['Wayground Asas Nombor', 'https://wayground.com/join?gc=123456', '4 Dinamik', '', ''],
+      ['Sudah tamat', 'https://kahoot.it/challenge/999', '', D(now - 864e5 * 5), D(now - 864e5)],
+      ['Belum dibuka', 'https://wayground.com/join?gc=777', '', D(now + 864e5), ''],
+      ['Berbahaya', 'javascript:alert(1)', '', '', ''],
+      ['Tidak selamat', 'http://contoh.com/x', '', '', '']
+    ].forEach(r => sh.appendRow(r));
+    g.call('bust_');
+    const login = nama => {
+      const m = g.rows('Murid').find(r => r[1] === nama);
+      return g.post({ action: 'login', id: m[0], pin: String(m[3]).padStart(4, '0') }).token;
+    };
+    const siti = g.post({ action: 'home', token: login('SITI HAJAR') });     // 4 Dinamik
+    assert.deepStrictEqual(siti.pautan.map(p => [p.tajuk, p.jenis]), [['Kahoot Bab 2', 'Kahoot'], ['Wayground Asas Nombor', 'Wayground']]);
+    const lain = g.post({ action: 'home', token: login('AHMAD FAIZ BIN KAMAL') }); // 4 BESTARI
+    assert.deepStrictEqual(lain.pautan.map(p => p.tajuk), ['Kahoot Bab 2'], 'Wayground hanya untuk 4 Dinamik');
+    // Pelayar
+    const siti4 = g.rows('Murid').find(r => r[1] === 'SITI HAJAR');
+    const browser = await chromium.launch();
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    const errors = ralatKonsol(page);
+    await page.goto(srv.base);
+    await page.getByRole('button', { name: '4 Dinamik', exact: true }).click();
+    await page.getByRole('button', { name: 'SITI HAJAR' }).click();
+    await page.fill('#pin', String(siti4[3]).padStart(4, '0'));
+    await page.getByRole('button', { name: 'Masuk' }).click();
+    await page.getByText('🎮 Aktiviti lain').waitFor();
+    const kahoot = page.locator('[data-pautan="Kahoot"] a');
+    assert.strictEqual(await kahoot.getAttribute('href'), 'https://kahoot.it/challenge/01234567');
+    assert.strictEqual(await kahoot.getAttribute('target'), '_blank');
+    assert.match(await kahoot.getAttribute('rel'), /noopener/);
+    assert.strictEqual(await page.locator('[data-pautan="Wayground"] a').innerText(), 'Buka Wayground ↗');
+    assert(!(await page.content()).includes('javascript:alert'), 'pautan berbahaya tidak dipaparkan');
+    await page.screenshot({ path: srv.outDir + '/4o-pautan.png', fullPage: true });
+    assert.deepStrictEqual(errors, []);
+    await browser.close();
+  });
+
   await srv.close();
   selesai();
 })().catch(e => { console.error(e); process.exit(1); });

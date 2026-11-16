@@ -178,6 +178,19 @@
       el('p', { class: 'muted small', text: 'Dikemas kini setiap minit.' }));
   }
 
+  // Aktiviti luar (Kahoot, Wayground, dll.) daripada tab Pautan di Sheet.
+  const IKON = { Kahoot: '🟣', Wayground: '🧩', 'Google Form': '📝', YouTube: '▶️', Pautan: '🔗' };
+  function kadPautan(p, now) {
+    if (!/^https:\/\//i.test(p.url)) return null;
+    return el('div', { class: 'card qcard pautan', 'data-pautan': p.jenis },
+      el('div', { class: 'row' }, el('div', {}, el('h3', { text: (IKON[p.jenis] || '🔗') + ' ' + p.tajuk })),
+        el('span', { class: 'badge pri', text: p.jenis })),
+      p.tutup ? el('p', { class: 'small' + (p.tutup - now < 864e5 ? ' error' : ' muted'),
+        text: 'Tutup: ' + tarikh(p.tutup) + (p.tutup - now < 864e5 ? ' (' + baki(p.tutup - now) + ' lagi)' : '') }) : null,
+      el('div', { class: 'actions' }, el('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener noreferrer',
+        text: 'Buka ' + (p.jenis === 'Pautan' ? 'aktiviti' : p.jenis) + ' ↗' })));
+  }
+
   async function muka() {
     const s = sesi.get();
     if (!s) return pilihKelas();
@@ -201,6 +214,8 @@
       el('h2', { class: 'section-title', text: 'Kuiz dibuka' }),
       r.buka.length ? el('div', {}, r.buka.map(q => kadKuiz(q, now))) : el('div', { class: 'card empty', text: 'Tiada kuiz dibuka untuk kelas anda sekarang.' }),
       el('div', { class: 'actions' }, el('a', { class: 'btn ghost', href: 'ranking.html?id=semua', text: '🏆 Ranking keseluruhan ' + r.kelas })),
+      (r.pautan || []).length ? el('h2', { class: 'section-title', text: '🎮 Aktiviti lain' }) : null,
+      (r.pautan || []).length ? el('div', {}, r.pautan.map(p => kadPautan(p, now))) : null,
       r.tutup.length ? el('h2', { class: 'section-title', text: 'Kuiz yang sudah ditutup' }) : null,
       r.tutup.length ? el('div', {}, r.tutup.map(q => kadKuiz(q, now))) : null
     );
