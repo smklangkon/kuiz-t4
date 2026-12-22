@@ -76,3 +76,9 @@
 .tx-bulat{fill:color-mix(in srgb,var(--o) 10%,transparent);stroke:var(--o);stroke-width:2.4}.tx-halus{stroke:var(--mute);stroke-width:1;fill:none}.tx-jejari{stroke:var(--o);stroke-width:2.6;fill:none}.tx-nilai{stroke:var(--al);stroke-width:5;stroke-linecap:round;fill:none}
 .tx-t.r{fill:var(--i)}.tx-t.h{fill:var(--i2)}.tx-t.u{fill:var(--tg)}
 @media(max-width:520px){.tx-lebar .tx-tik{font-size:15px}.tx-lebar .tx-t{font-size:17px}}
+/* Matriks dan kuadratik */
+.tx-kur{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}.tx-t.o1{fill:var(--o)}.tx-t.o2{fill:var(--tg)}
+.tx-kb{fill:color-mix(in srgb,var(--o) 22%,transparent);stroke:var(--o);stroke-width:2}.tx-kl{fill:color-mix(in srgb,var(--tg) 22%,transparent);stroke:var(--tg);stroke-width:2}.tx-kh{fill:color-mix(in srgb,var(--i) 20%,transparent);stroke:var(--i);stroke-width:2}
+.tx-ls,.tx-lt,.tx-lo{fill:none;stroke:var(--i2);stroke-width:3;stroke-linecap:round}.tx-lt{stroke:var(--i)}.tx-lo{stroke:var(--al)}.tx-ls.tb,.tx-lt.tb{stroke-width:34;opacity:.25}
+.tx-cermin2{stroke:var(--al);stroke-width:2.4;stroke-dasharray:9 5;fill:none}.tx-cincin{fill:none;stroke:var(--i2);stroke-width:2.6}
+.tx-soal{font:600 clamp(18px,2.6vw,22px)/1.5 "Plus Jakarta Sans",system-ui,sans-serif}.tx-huraian .mx,.tx-pilih .mx{font-weight:700}
