@@ -36,8 +36,28 @@
   };
   const imej = (t, pts) => pts.map(p => t.at(p, 1).map(r2));
   const luas = v => Math.abs(v.reduce((s, p, i) => { const q = v[(i + 1) % v.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
-  const CERMIN = { 'x = 5': [[5, 0], [0, 1]], 'paksi-y': [[0, 0], [0, 1]], 'paksi-x': [[0, 0], [1, 0]], 'y = 1': [[0, 1], [1, 0]], 'y = x': [[0, 0], [1, 1]] };
-  const cermin = n => T.pantulan(n, ...CERMIN[n]);
+  const nom = s => +String(s).replace('−', '-');
+  function cermin(n) {
+    if (n === 'x = 0') n = 'paksi-y'; if (n === 'y = 0') n = 'paksi-x';
+    const m = n.match(/^([xy]) = (−?[\d.]+)$/), c = n.match(/^x \+ y = (\d+)$/);
+    if (m) return T.pantulan(n, m[1] === 'x' ? [nom(m[2]), 0] : [0, nom(m[2])], m[1] === 'x' ? [0, 1] : [1, 0]);
+    if (c) return T.pantulan(n, [+c[1], 0], [1, -1]);
+    return T.pantulan(n, [0, 0], { 'paksi-y': [0, 1], 'paksi-x': [1, 0], 'y = x': [1, 1], 'y = −x': [1, -1] }[n]);
+  }
+  // Petua koordinat (jika ada petua ringkas)
+  function petua(tr) {
+    const tb = (h, n) => n ? `${h} ${n < 0 ? '−' : '+'} ${nm(Math.abs(n))}` : h, kx = (k, h) => k === 1 ? h : k === -1 ? '−' + h : pecah(k) + h;
+    if (tr.j === 'translasi') return `(${tb('x', tr.a)}, ${tb('y', tr.b)})`;
+    if (tr.j === 'pantulan') {
+      const m = tr.nama.match(/^([xy]) = (−?[\d.]+)$/), c = tr.nama.match(/^x \+ y = (\d+)$/);
+      if (m) return m[1] === 'x' ? `(${nm(2 * nom(m[2]))} − x, y)` : `(x, ${nm(2 * nom(m[2]))} − y)`;
+      if (c) return `(${c[1]} − y, ${c[1]} − x)`;
+      return { 'paksi-y': '(−x, y)', 'paksi-x': '(x, −y)', 'y = x': '(y, x)', 'y = −x': '(−y, −x)' }[tr.nama];
+    }
+    if (tr.c[0] || tr.c[1]) return '';
+    if (tr.j === 'pembesaran') return `(${kx(tr.k, 'x')}, ${kx(tr.k, 'y')})`;
+    return tr.s === 180 ? '(−x, −y)' : (tr.s === 90) === (tr.arah === 'lawan') ? '(−y, x)' : '(y, −x)';
+  }
 
   // ---------- Satah Cartes ----------
   const S = 400, M = 12;
@@ -78,7 +98,7 @@
         if (nama) { let [nx, ny] = pusatDalam(pts); s += o.teks(px(nx), py(ny) + 7, nama, 'n'); }
         return s + '</g>';
       },
-      pusat: (c, p = 1, lab = true) => `<g class="tx-pusat" opacity="${Math.min(1, p * 2)}"><circle class="gelang" cx="${f(px(c[0]))}" cy="${f(py(c[1]))}" r="${f(6 + 12 * (1 - Math.min(1, p)))}"/><circle class="isi" cx="${f(px(c[0]))}" cy="${f(py(c[1]))}" r="5"/>${lab ? o.teks(px(c[0]) + (px(c[0]) > S - 110 ? -10 : 10), py(c[1]) - 11, 'Pusat ' + kd(...c), 'b', px(c[0]) > S - 110 ? 'end' : 'start') : ''}</g>`
+      pusat: (c, p = 1, lab = true, bawah = false) => `<g class="tx-pusat" opacity="${Math.min(1, p * 2)}"><circle class="gelang" cx="${f(px(c[0]))}" cy="${f(py(c[1]))}" r="${f(6 + 12 * (1 - Math.min(1, p)))}"/><circle class="isi" cx="${f(px(c[0]))}" cy="${f(py(c[1]))}" r="5"/>${lab ? o.teks(px(c[0]) + (px(c[0]) > S - 110 ? -10 : 10), py(c[1]) + (bawah ? 24 : -11), 'Pusat ' + kd(...c), 'b', px(c[0]) > S - 110 ? 'end' : 'start') : ''}</g>`
     };
     return o;
   }
@@ -89,6 +109,7 @@
   }
 
   // Alat bantu setiap transformasi: a = kemajuan alat muncul, t = kemajuan gerakan, w = bucu wakil
+  const rujuk = (tr, pts) => pts.find(p => Math.hypot(p[0] - tr.c[0], p[1] - tr.c[1]) > .01) || pts[0];
   const wakil = pts => pts.length > 3 ? pts.slice(0, 3) : pts;
   function bantu(tr, v, q, pts, a, t, ringkas) {
     if (a <= 0 && t <= 0) return '';
@@ -103,25 +124,26 @@
       s += `<g clip-path="url(#${v.id})">${q.garis(A, B, 'tx-cermin')}</g>`;
       if (a >= 1) { // label paksi berhampiran tepi satah
         let P = null; for (let r = 60; r > 0; r -= .5) { const z = [c[0] + tr.e[0] * r, c[1] + tr.e[1] * r]; if (px(z[0]) < S - 60 && px(z[0]) > 14 && py(z[1]) > 32 && py(z[1]) < S - 20) { P = z; break; } }
-        if (P) s += tr.e[0] > .9 ? q.teks(S - 16, py(P[1]) - 8, tr.nama, 'b o', 'end') : q.teks(px(P[0]) + (Math.abs(tr.e[0]) > .1 ? 6 : 8), py(P[1]) + (Math.abs(tr.e[0]) > .1 ? 22 : 2), tr.nama, 'b o', 'start');
+        if (P) s += tr.e[0] > .9 ? q.teks(S - 16, py(P[1]) - 8, tr.nama, 'b o', 'end') : q.teks(px(P[0]) + (Math.abs(tr.e[0]) > .1 ? 6 : 8), py(P[1]) + (Math.abs(tr.e[0]) > .1 ? (tr.e[1] < 0 ? -8 : 22) : 2), tr.nama, 'b o', 'start');
       }
     }
     if (tr.j === 'putaran') {
       if (a > 0 || t > 0) s += q.pusat(tr.c, a || 1, !(t > 0));
       if (t > 0) {
-        const r = 24, z0 = Math.atan2(pts[0][1] - tr.c[1], pts[0][0] - tr.c[0]);
+        const r = 24, z0 = Math.atan2(rujuk(tr, pts)[1] - tr.c[1], rujuk(tr, pts)[0] - tr.c[0]);
         wakil(pts).forEach(p => { const R = Math.hypot(p[0] - tr.c[0], p[1] - tr.c[1]); if (R < .01) return; let d = ''; const n = 40; for (let i = 0; i <= n; i++) { const e = tr.at(p, t * i / n); d += (i ? 'L' : 'M') + f(px(e[0])) + ' ' + f(py(e[1])); } s += `<path class="tx-jejak" d="${d}"/>`; });
         let d = `M${f(px(tr.c[0]))} ${f(py(tr.c[1]))}`; for (let i = 0; i <= 30; i++) { const z = z0 + tr.z * t * i / 30; d += `L${f(px(tr.c[0]) + r * Math.cos(z))} ${f(py(tr.c[1]) - r * Math.sin(z))}`; }
         const zm = z0 + tr.z * t / 2; s += `<path class="tx-sudut" d="${d}Z"/>` + q.teks(px(tr.c[0]) + 44 * Math.cos(zm), py(tr.c[1]) - 44 * Math.sin(zm) + 5, Math.round(tr.s * t) + '°', 'b o');
       }
     }
-    if (tr.j === 'pembesaran' && a > 0) s += q.pusat(tr.c, a);
+    if (tr.j === 'pembesaran' && a > 0) s += q.pusat(tr.c, a, true, tr.c[1] <= Math.min(...pts.map(p => p[1])));
     return s;
   }
   // Garis unjuran / jejari dari pusat
   function sinar(tr, v, q, pts, p) {
     if (p <= 0) return ''; let s = '';
-    wakil(pts).forEach((x, i) => {
+    const ru = rujuk(tr, pts);
+    wakil(pts).forEach(x => { const i = x !== ru;
       if (Math.hypot(x[0] - tr.c[0], x[1] - tr.c[1]) < .01) return;
       const m = tr.j === 'putaran' ? 1 : tr.k > 0 ? Math.max(1, tr.k) : 1, e = [tr.c[0] + (x[0] - tr.c[0]) * m * p, tr.c[1] + (x[1] - tr.c[1]) * m * p];
       s += q.garis(tr.c, e, 'tx-sinar' + (i ? '' : ' u'));
@@ -151,21 +173,22 @@
 
   // ---------- Bentuk objek ----------
   const BENTUK = {
-    tiga: { n: 'Segi tiga', h: ['A', 'B', 'C'], v: [[0, 0], [2, 0], [0, 3]], p: [[0, 0], [3, 1], [1, 4]], k: [[0, 0], [1, 0], [0, 2]] },
-    L: { n: 'Bentuk L', h: ['A', 'B', 'C', 'D', 'E', 'F'], v: [[0, 0], [2, 0], [2, 1], [1, 1], [1, 3], [0, 3]], p: [[0, 0], [2, 0], [2, 1], [1, 1], [1, 3], [0, 3]], k: [[0, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2]] }
+    tiga: { n: 'Segi tiga', h: ['A', 'B', 'C'], v: [[0, 0], [2, 0], [0, 3]], p: [[0, 0], [3, 1], [1, 4]], k: [[0, 0], [1, 0], [0, 2]], b: [[0, 0], [2, 0], [0, 4]] },
+    L: { n: 'Bentuk L', h: ['A', 'B', 'C', 'D', 'E', 'F'], v: [[0, 0], [2, 0], [2, 1], [1, 1], [1, 3], [0, 3]], p: [[0, 0], [2, 0], [2, 1], [1, 1], [1, 3], [0, 3]], k: [[0, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2]], b: [[0, 0], [4, 0], [4, 2], [2, 2], [2, 4], [0, 4]] }
   };
   const objek = (b, jenis, o) => BENTUK[b][jenis].map(p => [p[0] + o[0], p[1] + o[1]]);
   const sebelah = (n, a, b) => Math.abs(n) + ' unit ke ' + (n > 0 ? a : b);
 
   // ---------- Adegan bagi satu transformasi ----------
-  function tunggal(tr, pts, huruf, id) {
-    const im = imej(tr, pts), v = satah([...pts, ...im, ...(tr.c ? [tr.c] : []), ...(tr.j === 'pantulan' && !/^y = x$/.test(tr.nama) ? [tr.kaki(pts[0])] : [])], id), q = pena(v);
+  function tunggal(tr, pts, huruf, id, nota) {
+    const im = imej(tr, pts), v = satah([...pts, ...im, ...(tr.c ? [tr.c] : []), ...(tr.j === 'pantulan' && Math.abs(tr.e[0] * tr.e[1]) < .01 ? [tr.kaki(pts[0])] : []), ...(tr.j === 'putaran' ? pts.flatMap(p => [.2, .4, .6, .8].map(t => tr.at(p, t).map(x => x > 0 ? x - .9 : x + .9))) : [])], id), q = pena(v);
     let F, k = tr.k;
     if (tr.j === 'translasi') F = [
       ['obj', 'Ini objek **P**. Translasi macam **menggelongsor**: bentuk tidak berpusing dan tidak terbalik.', 2200],
-      tr.a && ['x', `Nombor atas ialah **${nm(tr.a)}**: gerak **${sebelah(tr.a, 'kanan', 'kiri')}**.`, 2600],
-      tr.b && ['y', `Nombor bawah ialah **${nm(tr.b)}**: gerak **${sebelah(tr.b, 'atas', 'bawah')}**.`, 2600],
-      ['sama', 'Semua titik bergerak **jarak yang sama** ke **arah yang sama**.', 2400],
+      !tr.a && !tr.b && ['nol', 'Kedua-dua nombor ialah **0**: tiada gerakan langsung.', 2400],
+      tr.a && ['x', `Nombor atas ialah **${nm(tr.a)}**: ${tr.a < 0 ? 'negatif, jadi ' : ''}gerak **${sebelah(tr.a, 'kanan', 'kiri')}**.${tr.b ? '' : ' Nombor bawah ialah 0: tiada gerakan ke atas atau ke bawah.'}`, 2600],
+      tr.b && ['y', `Nombor bawah ialah **${nm(tr.b)}**: ${tr.b < 0 ? 'negatif, jadi ' : ''}gerak **${sebelah(tr.b, 'atas', 'bawah')}**.${tr.a ? '' : ' Nombor atas ialah 0: tiada gerakan ke kiri atau ke kanan.'}`, 2600],
+      (tr.a || tr.b) && ['sama', 'Semua titik bergerak **jarak yang sama** ke **arah yang sama**.', 2400],
       ['akhir', '**P′** ialah imej. Bentuk, saiz dan orientasi sama. Imej **kongruen** dengan objek.', 2000]];
     if (tr.j === 'pantulan') F = [
       ['obj', 'Ini objek **P**. Pantulan macam melihat **cermin**.', 2000],
@@ -189,12 +212,13 @@
         ['akhir', `Imej ${saiz}, di sebelah pusat yang **${k > 0 ? 'sama' : 'bertentangan'}** dengan objek${k < 0 ? ' dan **songsang**' : ''}. Luas imej = k² × luas objek = ${nm(r2(k * k))} × ${nm(L0)} = **${nm(r2(L1))} unit²**.`, 3000]];
     }
     F = F.filter(Boolean).map(([k, c, d]) => ({ k, c, d }));
+    if (nota) F[F.length - 1].c += ' ' + nota;
     const lukis = P => {
       const g = tr.j === 'translasi' ? (tr.a && tr.b ? (P('x') < 1 ? ease(P('x')) / 2 : .5 + ease(P('y')) / 2) : ease(P(tr.a ? 'x' : 'y'))) : ease(P('gerak'));
-      const jalan = tr.j === 'translasi' ? (ada(P, 'x') || ada(P, 'y')) : ada(P, 'gerak'), siap = ada(P, 'akhir') || (tr.j === 'translasi' && ada(P, 'sama')) || P('gerak') >= 1;
+      const jalan = tr.j === 'translasi' ? (ada(P, 'x') || ada(P, 'y') || (!tr.a && !tr.b && ada(P, 'akhir'))) : ada(P, 'gerak'), siap = ada(P, 'akhir') || (tr.j === 'translasi' && ada(P, 'sama')) || P('gerak') >= 1;
       let s = v.klip + v.asas;
       if (tr.c) s += sinar(tr, v, q, pts, ease(P('sinar')));
-      if (tr.j === 'putaran' && jalan) s += q.garis(tr.c, tr.at(pts[0], g), 'tx-sinar u im');
+      if (tr.j === 'putaran' && jalan) s += q.garis(tr.c, tr.at(rujuk(tr, pts), g), 'tx-sinar u im');
       s += q.bentuk(pts, 'tx-obj', 'P', huruf, '', jalan ? .55 : 1);
       if (tr.j === 'pantulan') s += jarak(tr, v, q, pts, ease(P('ukur')), siap ? 1 : 0);
       if (tr.j === 'translasi' && ada(P, 'sama')) pts.forEach(p => { const m = ease(P('sama')), e = im[pts.indexOf(p)]; s += q.panah(p, [p[0] + (e[0] - p[0]) * m, p[1] + (e[1] - p[1]) * m], 'tx-anak h'); });
@@ -216,6 +240,12 @@
     { id: 'k2', n: 'BC = CB?', s: 'Ikut Contoh 18(b), m/s 156', o: [[2, 2], [5, 2], [2, 6]], tr: { B: cermin('paksi-y'), C: T.putaran(180, 'lawan', [0, 0]) }, banding: 1, akhir: 'Kedua-dua laluan berakhir di **tempat yang sama**. Jadi BC **mematuhi** sifat kalis tukar tertib.' }
   ];
   const HB = ['A', 'B', 'C'];
+  const C1 = { translasi: T.translasi(3, 2), pantulan: cermin('paksi-y'), putaran: T.putaran(90, 'lawan', [0, 0]), pembesaran: T.pembesaran(2, [0, 0]) };
+  const C2 = { translasi: T.translasi(-5, 1), pantulan: cermin('paksi-x'), putaran: T.putaran(180, 'lawan', [0, 0]), pembesaran: T.pembesaran(-2, [0, 0]) };
+  function cipta(a, b) {
+    const B = C1[a], A = C2[b], o = [[1, 1], [2, 1], [1, 3]], ab = imej(A, imej(B, o)), ba = imej(B, imej(A, o)), sama = JSON.stringify(ab.map(p => p.map(x => x + 0))) === JSON.stringify(ba.map(p => p.map(x => x + 0)));
+    return { id: 'cipta', n: 'AB', s: 'Contoh tambahan', o, tr: { A, B }, u: ['B', 'A'], akhir: `Imej akhir: ${ab.map((p, i) => HB[i] + '″' + kd(...p)).join(', ')}. Jika ditukar kepada BA, imejnya **${sama ? 'sama' : 'berbeza'}**.` };
+  }
   function gabungan(G, id) {
     const huruf = G.o.length > 1 ? HB.slice(0, G.o.length) : null, L = Object.keys(G.tr);
     const jalur = (u) => { const a = G.tr[u[0]], b = G.tr[u[1]], i1 = imej(a, G.o), i2 = imej(b, i1); return { u, a, b, i1, i2 }; };
@@ -259,6 +289,37 @@
     [T.putaran(90, 'ikut', [4, 4]), [[1, 5], [3, 5], [1, 8]]], [T.putaran(90, 'lawan', [4, 3]), [[5, 1], [8, 1], [8, 3]]],
     [T.pembesaran(2, [1, 1]), [[2, 2], [4, 2], [2, 5]]], [T.pembesaran(-2, [3, 4]), [[4, 5], [5, 5], [4, 7]]]
   ];
+  // Semua kemungkinan. o = kedudukan objek, v = varian bentuk, n = perkara untuk diperhatikan.
+  const tl = (a, b, l, s, o) => ({ l, s, o, v: 'v', z: { a, b } }), pn = (g, l, s, o, n, v = 'p') => ({ l, s, o, v, n, z: { g } });
+  const pt = (s, r, c, l, k, o, n, x) => ({ l, s: k, o, v: 'v', n, x, z: { s, r, x: c[0], y: c[1] } }), pb = (k, c, l, s, o, n, v = 'k', x) => ({ l, s, o, v, n, x, z: { k, x: c[0], y: c[1] } });
+  const KES = {
+    translasi: [
+      tl(4, -3, '↘ x positif, y negatif', '4 kanan, 3 bawah · m/s 149', [1, 5]), tl(4, 3, '↗ x positif, y positif', '4 kanan, 3 atas', [1, 1]),
+      tl(-4, 3, '↖ x negatif, y positif', '4 kiri, 3 atas', [3, 1]), tl(-4, -3, '↙ x negatif, y negatif', '4 kiri, 3 bawah', [3, 2]),
+      tl(5, 0, '→ x positif, y sifar', '5 kanan sahaja', [1, 2]), tl(-5, 0, '← x negatif, y sifar', '5 kiri sahaja', [3, 2]),
+      tl(0, 5, '↑ x sifar, y positif', '5 atas sahaja', [2, 1]), tl(0, -5, '↓ x sifar, y negatif', '5 bawah sahaja', [2, 2]),
+      tl(0, 0, '• Kedua-dua sifar', 'Tidak bergerak', [3, 3])],
+    pantulan: [
+      pn('x = 5', 'x = 5', 'Kiri ke kanan · m/s 149', [1, 2]), pn('x = 3', 'x = 3', 'Kanan ke kiri', [4, 2]), pn('x = −2', 'x = −2', 'Nilai x negatif', [-1, 1]),
+      pn('y = 1', 'y = 1', 'Atas ke bawah · m/s 151', [2, 2]), pn('y = 5', 'y = 5', 'Bawah ke atas', [2, 0]), pn('y = −1', 'y = −1', 'Nilai y negatif', [1, 0]),
+      pn('paksi-x', 'Paksi-x', 'x kekal, y tukar tanda', [2, 1]), pn('paksi-y', 'Paksi-y', 'y kekal, x tukar tanda · m/s 156', [1, 1]),
+      pn('y = x', 'y = x', 'x dan y bertukar tempat · m/s 152', [1, 3]), pn('y = −x', 'y = −x', 'Garis serong ke bawah', [1, 1]), pn('x + y = 6', 'x + y = 6', 'Garis serong · m/s 154', [0, 0]),
+      pn('x = 3', 'Bucu di atas cermin', 'Titik pada cermin tidak bergerak', [3, 2], 'Bucu **A** terletak pada cermin, jadi A′ berada di **tempat yang sama**.'),
+      pn('x = 4', 'Cermin memotong objek', 'Setiap bucu menyeberang', [3, 2], 'Cermin melalui objek: bucu di kiri pergi ke kanan, dan bucu di kanan pergi ke kiri.')],
+    putaran: [
+      pt(90, 'lawan', [6, 5], '90° lawan arah jam', 'Pusat (6, 5) · m/s 149', [7, 2]), pt(90, 'ikut', [6, 5], '90° ikut arah jam', 'Pusat (6, 5)', [7, 2]),
+      pt(180, 'lawan', [5, 5], '180°', 'Kedua-dua arah sama', [6, 1], 'Putaran 180° memberi imej yang **sama** sama ada ikut atau lawan arah jam.'),
+      pt(270, 'lawan', [5, 5], '270° lawan arah jam', 'Tiga suku pusingan', [6, 6], '270° lawan arah jam **sama dengan** 90° ikut arah jam.'), pt(270, 'ikut', [5, 5], '270° ikut arah jam', 'Tiga suku pusingan', [6, 6], '270° ikut arah jam **sama dengan** 90° lawan arah jam.'),
+      pt(90, 'lawan', [0, 0], '90° lawan, pusat asalan', 'Pusat O (0, 0)', [2, 1]), pt(90, 'ikut', [0, 0], '90° ikut, pusat asalan', 'Pusat O (0, 0)', [2, 1]), pt(180, 'lawan', [0, 0], '180°, pusat asalan', 'Pusat O (0, 0) · m/s 156', [2, 1]),
+      pt(90, 'lawan', [-1, -2], 'Pusat negatif', 'Pusat (−1, −2)', [1, 0]),
+      pt(90, 'lawan', [4, 3], 'Pusat di bucu objek', 'Pusat = bucu A', [4, 3], 'Pusat ialah bucu **A**, jadi A tidak bergerak dan A′ = A.'),
+      pt(90, 'ikut', [4, 4], 'Pusat di dalam objek', 'Bentuk berpusing di tempat', [3, 3], 'Pusat berada di dalam objek, jadi objek dan imej **bertindih**.', 1)],
+    pembesaran: [
+      pb(3, [1, 9], 'k > 1', 'k = 3, lebih besar · m/s 149', [2, 6]), pb(1, [1, 1], 'k = 1', 'Sama saiz, sama tempat', [3, 3], 'Setiap titik imej berada di atas titik objeknya.', 'v'), pb(.5, [0, 8], '0 < k < 1', 'k = ½, lebih kecil', [4, 0], '', 'b'),
+      pb(-.5, [5, 4], '−1 < k < 0', 'k = −½, kecil dan songsang', [7, 6], '', 'b'), pb(-1, [4, 4], 'k = −1', 'Sama saiz, songsang', [5, 5], 'Imej ini **sama** dengan putaran 180° pada pusat yang sama.', 'v'), pb(-2, [4, 5], 'k < −1', 'k = −2, besar dan songsang', [5, 6]),
+      pb(2, [0, 0], 'Pusat asalan', 'k = 2, pusat O (0, 0)', [2, 1], '', 'v'), pb(2, [-2, -1], 'Pusat negatif', 'k = 2, pusat (−2, −1)', [0, 1]),
+      pb(2, [2, 2], 'Pusat di bucu objek', 'k = 2, seperti m/s 147', [2, 2], 'Pusat ialah bucu **A**, jadi A′ = A dan objek berada **di dalam** imej.', 'v'), pb(2, [4, 4], 'Pusat di dalam objek', 'k = 2, membesar ke semua arah', [3, 3], 'Pusat berada di dalam objek, jadi imej **mengelilingi** objek.', 'v', 1)]
+  };
   const JENIS = ['translasi', 'pantulan', 'putaran', 'pembesaran'], NAMA = { translasi: 'Translasi', pantulan: 'Pantulan', putaran: 'Putaran', pembesaran: 'Pembesaran' };
   const SEBAB = {
     translasi: 'Saiz sama, tidak songsang, dan jarak setiap pasang titik sepadan **sama**.',
@@ -281,13 +342,14 @@
     const uid = 'tx' + (++bil), fx = N.fx, kaya = s => fx(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), lamban = matchMedia('(prefers-reduced-motion: reduce)');
     const st = {
       tab: mula || 'translasi', suara: true, bentuk: 'tiga', main: false, i: 0, u: 0, sentuh: false,
-      translasi: { a: 4, b: -3 }, pantulan: { g: 'x = 5' }, putaran: { s: 90, r: 'lawan', x: 6, y: 5 }, pembesaran: { k: 3, x: 1, y: 9 },
-      gab: 'AB', cam: { sus: [], n: 0, betul: 0, jawab: null }
+      kes: { translasi: 0, pantulan: 0, putaran: 0, pembesaran: 0 }, asas: {}, semua: false,
+      ...Object.fromEntries(Object.entries(KES).map(([k, a]) => [k, { ...a[0].z }])), gab: 'AB', c1: 'pantulan', c2: 'putaran', cam: { sus: [], n: 0, betul: 0, jawab: null }
     };
     let A = null;
     el.classList.add('tx');
     el.innerHTML = `<div class="tx-h">${N.pic('cinema')}<div><b>Animasi: 4 jenis transformasi</b><small>Rujukan: Buku Teks Matematik T5, m/s 137–158</small></div></div>
       <div class="tx-tabs" role="tablist" aria-label="Pilih animasi">${TAB.map(([k, g, n]) => `<button type="button" role="tab" class="tx-tab" data-k="${k}">${N.pic(g)}<span>${n}</span></button>`).join('')}</div>
+      <div class="tx-galeri"></div>
       <div class="tx-main"><div class="tx-kiri"><div class="tx-tertib" hidden></div>
         <div class="tx-satah"><svg viewBox="0 0 ${S} ${S}" role="img"></svg><button type="button" class="tx-mula">${ik('main')}<span>Mula animasi</span></button></div>
         <div class="tx-kawal"><button type="button" class="tx-b" data-a="undur" aria-label="Langkah sebelum">${ik('undur')}</button><button type="button" class="tx-b utama" data-a="main" aria-label="Main">${ik('main')}</button><button type="button" class="tx-b" data-a="maju" aria-label="Langkah seterusnya">${ik('maju')}</button>
@@ -312,7 +374,7 @@
         if (A.G) { const [n, z] = f.t || [A.J[0].u[1] + A.J[0].u[0], -1]; t.innerHTML = `<span>${[...n].map((c, i) => `<i class="${z === i || z === 2 ? 'on' : ''}">${c}</i>`).join('')}</span><small>${A.G.s}</small>`; }
       }
     }
-    const sebut = s => s.replace(/\*\*/g, '').replace(/⟦\s*(\S+)\s*\/\s*(\S+)\s*⟧/g, 'vektor $1, $2').replace(/P″/g, 'imej akhir').replace(/P′/g, 'imej').replace(/→/g, ' menjadi ').replace(/k²/g, 'k kuasa dua').replace(/unit²/g, 'unit persegi').replace(/−½/g, 'negatif setengah').replace(/−(?=\d)/g, 'negatif ').replace(/paksi-/g, 'paksi ');
+    const sebut = s => s.replace(/\*\*/g, '').replace(/⟦\s*(\S+)\s*\/\s*(\S+)\s*⟧/g, 'vektor $1, $2').replace(/P″/g, 'imej akhir').replace(/P′/g, 'imej').replace(/→/g, ' menjadi ').replace(/k²/g, 'k kuasa dua').replace(/unit²/g, 'unit persegi').replace(/−½/g, 'negatif setengah').replace(/−(?=[\dx])/g, 'negatif ').replace(/paksi-/g, 'paksi ');
     const bicara = () => { if (st.suara) N.cakap([{ t: sebut(A.F[st.i].c) }]); };
     const bercakap = () => st.suara && 'speechSynthesis' in window && speechSynthesis.speaking;
     let raf = 0, lama = 0, tahan = 0;
@@ -322,8 +384,8 @@
       if (st.u < 1) { st.u = lamban.matches ? 1 : Math.min(1, st.u + dt / A.F[st.i].d); if (lamban.matches) tahan = -A.F[st.i].d; lukis(); }
       else {
         tahan += dt;
-        if (tahan > 350 && (!bercakap() || tahan > 12000)) {
-          if (st.i < A.F.length - 1) { st.i++; st.u = 0; tahan = 0; lukis(); bicara(); } else { jeda(true); return; }
+        if (tahan > (st.semua && st.i === A.F.length - 1 ? 1500 : 350) && (!bercakap() || tahan > 12000)) {
+          if (st.i < A.F.length - 1) { st.i++; st.u = 0; tahan = 0; lukis(); bicara(); } else if (st.semua && st.kes[st.tab] + 1 < KES[st.tab].length) { pilih(st.kes[st.tab] + 1); st.semua = true; main(); galeri(); return; } else { jeda(true); galeri(); return; }
         }
       }
       raf = requestAnimationFrame(detik);
@@ -334,7 +396,7 @@
       st.main = true; st.sentuh = true; tahan = 0; $('.tx-mula').hidden = true; lukis(); bicara(); butang();
       lama = performance.now(); if (!raf) raf = requestAnimationFrame(detik);
     }
-    function jeda(biar) { st.main = false; cancelAnimationFrame(raf); raf = 0; if (!biar) N.henti(); butang(); }
+    function jeda(biar) { const s = st.semua; st.main = false; st.semua = false; if (s) galeri(); cancelAnimationFrame(raf); raf = 0; if (!biar) N.henti(); butang(); }
     function pergi(i, u) { jeda(); st.i = Math.max(0, Math.min(A.F.length - 1, i)); st.u = u; st.sentuh = true; $('.tx-mula').hidden = true; lukis(); butang(); }
 
     // ---- Panel kanan ----
@@ -344,7 +406,8 @@
     function panel() {
       const p = $('.tx-panel'), t = st.tab, z = st[t]; let h = '';
       if (t === 'gabungan') {
-        h = kump('Pilih gabungan', GAB.map(g => cip('gab', g.id, g.n, st.gab === g.id)).join(''));
+        h = kump('Pilih gabungan', GAB.map(g => cip('gab', g.id, g.n, st.gab === g.id)).join('') + cip('gab', 'cipta', 'Cipta sendiri', st.gab === 'cipta'));
+        if (st.gab === 'cipta') h += kump('Dahulu (B)', JENIS.map(j => cip('c1', j, NAMA[j], st.c1 === j)).join('')) + kump('Kemudian (A)', JENIS.map(j => cip('c2', j, NAMA[j], st.c2 === j)).join(''));
         const G = A.G;
         h += `<ul class="tx-senarai">${Object.entries(G.tr).map(([l, x]) => `<li><b>${l}</b> ${kaya(x.h)}</li>`).join('')}</ul>`;
         h += `<div class="tx-ingat"><b>Ingat:</b> AB bermaksud <b>B dahulu</b>, kemudian A. Macam pakai stoking dahulu, baru kasut.</div>`;
@@ -358,35 +421,43 @@
         const tr = A.tr;
         h = `<div class="tx-huraian"><small>Huraian selengkapnya</small><b>${kaya(tr.h)}</b><span>Wajib nyatakan: ${WAJIB[t]}</span></div>`;
         if (t === 'translasi') h += `<div class="tx-ubah">${langkah('Kanan / kiri', 'a', z.a, -8, 8)}${langkah('Atas / bawah', 'b', z.b, -8, 8)}</div>`;
-        if (t === 'pantulan') h += kump('Pilih cermin', Object.keys(CERMIN).map(c => cip('g', c, c, z.g === c)).join(''));
+        if (t === 'pantulan' && /^[xy] = −?\d/.test(z.g)) h += `<div class="tx-ubah">${langkah('Cermin ' + z.g[0] + ' =', 'cer', nom(z.g.slice(4)), -4, 8)}</div>`;
         if (t === 'putaran') h += kump('Sudut', [90, 180, 270].map(c => cip('s', c, c + '°', z.s === c)).join('')) + kump('Arah', cip('r', 'lawan', '↺ Lawan arah jam', z.r === 'lawan') + cip('r', 'ikut', '↻ Ikut arah jam', z.r === 'ikut')) + `<div class="tx-ubah">${langkah('Pusat x', 'x', z.x, -2, 10)}${langkah('Pusat y', 'y', z.y, -2, 10)}</div>`;
         if (t === 'pembesaran') h += kump('Faktor skala, k', [-3, -2, -1, -.5, .5, 1, 2, 3].map(c => cip('k', c, pecah(c), z.k === c)).join('')) + `<div class="tx-ubah">${langkah('Pusat x', 'x', z.x, -2, 10)}${langkah('Pusat y', 'y', z.y, -2, 10)}</div>`;
+        const pe = petua(tr); if (pe) h += `<div class="tx-ingat"><b>Petua koordinat:</b> (x, y) → <b>${pe}</b></div>`;
         const a = Math.abs(z.k), fk = t === 'pembesaran' ? ['✓ Bentuk sama (serupa)', a === 1 ? '✓ Saiz sama' : '✗ Saiz ' + (a > 1 ? 'lebih besar' : 'lebih kecil'), z.k < 0 ? '✗ Imej songsang' : '✓ Tidak songsang', a === 1 ? '✓ Kongruen' : '✗ Bukan kongruen'] : FAKTA[t];
         h += `<div class="tx-fakta">${fk.map(x => `<span class="${x[0] === '✓' ? 'y' : 't'}">${x}</span>`).join('')}</div>`;
         const op = (n, d) => `${nm(n)} ${d < 0 ? '−' : '+'} ${Math.abs(d)}`;
         h += `<table class="tx-jad"><thead><tr><th>Objek</th>${t === 'translasi' ? '<th>Kira</th>' : ''}<th>Imej</th></tr></thead><tbody>${A.pts.map((x, i) => `<tr><td>${A.huruf[i]} ${kd(...x)}</td>${t === 'translasi' ? `<td>(${op(x[0], z.a)}, ${op(x[1], z.b)})</td>` : ''}<td>${A.huruf[i]}′ ${kd(...A.im[i])}</td></tr>`).join('')}</tbody></table>`;
-        h += kump('Bentuk objek', Object.entries(BENTUK).map(([k, b]) => cip('bentuk', k, b.n, st.bentuk === k)).join('') + `<button type="button" class="tx-cip" data-a="asal">Contoh m/s 149</button>`);
+        if (!KES[t][st.asas[t] || 0].x) h += kump('Bentuk objek', Object.entries(BENTUK).map(([k, b]) => cip('bentuk', k, b.n, st.bentuk === k)).join(''));
       }
       p.innerHTML = h;
     }
 
     // ---- Bina adegan ----
-    const ASAL = { translasi: { a: 4, b: -3 }, pantulan: { g: 'x = 5' }, putaran: { s: 90, r: 'lawan', x: 6, y: 5 }, pembesaran: { k: 3, x: 1, y: 9 } };
+    function galeri() {
+      const g = $('.tx-galeri'), a = KES[st.tab]; g.hidden = !a; if (!a) return;
+      const k = st.kes[st.tab];
+      g.innerHTML = `<div class="tx-gh"><b>Semua kemungkinan ${NAMA[st.tab].toLowerCase()} <small>${a.length} contoh</small></b><button type="button" class="tx-semua" data-a="semua">${ik(st.semua ? 'jeda' : 'main')}<span>${st.semua ? 'Berhenti' : 'Main semua'}</span></button></div><div class="tx-kes">${a.map((x, i) => `<button type="button" data-k2="${i}" aria-pressed="${i === k}"><b>${x.l}</b><small>${x.s}</small></button>`).join('')}</div>`;
+      const s = g.querySelector('.tx-kes'), b = s.children[k]; if (b) s.scrollLeft = b.offsetLeft - s.offsetLeft - 12;
+    }
+    const nampak = () => $('.tx-kawal').scrollIntoView({ block: 'nearest', behavior: lamban.matches ? 'auto' : 'smooth' });
+    function pilih(i) { const t = st.tab, x = KES[t][i]; st.kes[t] = st.asas[t] = i; st[t] = { ...x.z }; if (x.x) st.bentuk = 'tiga'; bina('mula'); }
     function bina(mod) { // mod: 'mula' = sebelum main, 'akhir' = terus tunjuk hasil
       jeda();
       const t = st.tab, z = st[t], h = BENTUK[st.bentuk].h;
-      if (t === 'translasi') A = tunggal(T.translasi(z.a, z.b), objek(st.bentuk, 'v', [1, 5]), h, uid);
-      if (t === 'pantulan') A = tunggal(cermin(z.g), objek(st.bentuk, 'p', [1, 2]), h, uid);
-      if (t === 'putaran') A = tunggal(T.putaran(z.s, z.r, [z.x, z.y]), objek(st.bentuk, 'v', [7, 2]), h, uid);
-      if (t === 'pembesaran') A = tunggal(T.pembesaran(z.k, [z.x, z.y]), objek(st.bentuk, 'k', [2, 6]), h, uid);
-      if (t === 'gabungan') A = gabungan(GAB.find(g => g.id === st.gab), uid);
+      if (KES[t]) {
+        const x = KES[t][st.asas[t] || 0], tr = t === 'translasi' ? T.translasi(z.a, z.b) : t === 'pantulan' ? cermin(z.g) : t === 'putaran' ? T.putaran(z.s, z.r, [z.x, z.y]) : T.pembesaran(z.k, [z.x, z.y]);
+        A = tunggal(tr, objek(st.bentuk, x.v, x.o), h, uid, st.kes[t] >= 0 ? x.n : '');
+      }
+      if (t === 'gabungan') A = gabungan(st.gab === 'cipta' ? cipta(st.c1, st.c2) : GAB.find(g => g.id === st.gab), uid);
       if (t === 'cam') { soalan(); }
       kapLama = '';
       if (t !== 'cam') { st.i = mod === 'akhir' ? A.F.length - 1 : 0; st.u = mod === 'akhir' ? 1 : 0; $('.tx-mula').hidden = mod === 'akhir'; }
       svg.setAttribute('aria-label', t === 'cam' ? 'Objek P dan imej P′ pada satah Cartes' : 'Satah Cartes: ' + (A.tr ? A.tr.h.replace(/[⟦⟧]/g, '') : 'gabungan transformasi ' + A.G.n));
       $('.tx-kawal').hidden = t === 'cam' && !st.cam.jawab;
       el.querySelectorAll('.tx-tab').forEach(b => { const on = b.dataset.k === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-      panel(); lukis(); butang();
+      galeri(); panel(); lukis(); butang();
     }
     function soalan() {
       const c = st.cam;
@@ -408,11 +479,12 @@
       if (d.a === 'maju') { pergi(st.u < 1 ? st.i : st.i + 1, 1); bicara(); return; }
       if (d.a === 'suara') { st.suara = !st.suara; b.setAttribute('aria-pressed', st.suara); b.innerHTML = ik(st.suara ? 'suara' : 'senyap'); if (!st.suara) N.henti(); return; }
       if (d.a === 'penuh') { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.().catch(() => { b.hidden = true; }); return; }
-      if (d.a === 'asal') { st[st.tab] = { ...ASAL[st.tab] }; st.bentuk = 'tiga'; bina('mula'); return; }
-      if (d.p) { st[st.tab][d.p] += +d.d; const k = d.p, dd = d.d; bina('akhir'); el.querySelector(`[data-p="${k}"][data-d="${dd}"]`)?.focus({ preventScroll: true }); return; }
+      if (d.k2) { pilih(+d.k2); main(); el.querySelector(`[data-k2="${d.k2}"]`)?.focus({ preventScroll: true }); nampak(); return; }
+      if (d.a === 'semua') { if (st.semua) { jeda(); return; } const n = KES[st.tab].length, k = st.kes[st.tab]; pilih(k < 0 || k === n - 1 ? 0 : k); st.semua = true; main(); galeri(); nampak(); return; }
+      if (d.p) { const z = st[st.tab]; if (d.p === 'cer') z.g = z.g.slice(0, 4) + nm(nom(z.g.slice(4)) + +d.d); else z[d.p] += +d.d; st.kes[st.tab] = -1; const k = d.p, dd = d.d; bina('akhir'); el.querySelector(`[data-p="${k}"][data-d="${dd}"]`)?.focus({ preventScroll: true }); return; }
       if (d.c) {
         const k = d.c, v = d.v;
-        if (k === 'gab') { st.gab = v; bina('mula'); } else if (k === 'bentuk') { st.bentuk = v; bina('mula'); } else { st[st.tab][k] = k === 's' || k === 'k' ? +v : v; bina('akhir'); }
+        if (k === 'gab' || k === 'c1' || k === 'c2') { st[k] = v; bina('mula'); } else if (k === 'bentuk') { st.bentuk = v; bina('mula'); } else { st.kes[st.tab] = -1; st[st.tab][k] = k === 's' || k === 'k' ? +v : v; bina('akhir'); }
         el.querySelector(`[data-c="${k}"][data-v="${v}"]`)?.focus({ preventScroll: true });
       }
     });
@@ -427,5 +499,5 @@
     bina('mula');
     return { buka: t => { st.tab = t; bina('mula'); } };
   }
-  window.ANIM = Object.assign(window.ANIM || {}, { transformasi: pasang, _uji: { T, cermin, imej, luas, GAB, CAM, gabungan, tunggal } });
+  window.ANIM = Object.assign(window.ANIM || {}, { transformasi: pasang, _uji: { T, cermin, imej, luas, GAB, CAM, gabungan, tunggal, KES, BENTUK, objek, petua, cipta, JENIS } });
 })();
