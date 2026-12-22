@@ -3,22 +3,81 @@
 (function () {
   const IMG = 'img/';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fx = v => esc(v).replace(/⟦(.*?)⟧/g, (m, c) => '<span class="mx" role="img" aria-label="matriks ' + c.replace(/\//g, ',') + '">' + c.split('/').map(r => '<span class="mr">' + r.trim().split(/\s+/).map(x => '<i>' + x + '</i>').join('') + '</span>').join('') + '</span>');
+  // fx: teks nota → HTML. Matriks ⟦a b / c d⟧, pecahan k/x (kecuali unit km/j, m/s dan nisbah 80/20),
+  // nombor RM1 500 tidak terputus, dan baris tidak berakhir dengan = + − × ÷.
+  const SP = '\u00a0', OP = '=≠<>≤≥+−×÷∝∩∪±';
+  const pch = '(?:\\([^()]*\\)|[0-9]+(?:\\.[0-9]+)?|[A-Za-zθαπσ][²³ⁿ]?|√)';
+  const PCH = new RegExp('(^|[\\s(=−+×÷∝"])(' + pch + '{1,4})/(' + pch + '{1,3})(?![A-Za-z0-9/])', 'g');
+  const bukanPch = (a, b) => /^(km|m|cm)$/.test(a) || (a === '80' && b === '20') || /[A-Za-z]{3}/.test(a.replace(/\([^()]*\)/g, '') + ' ' + b.replace(/\([^()]*\)/g, ''));
+  const operan = w => /^["(]*[−±√∣]*(RM)?[^A-Za-z]*$/.test(w) || /^["(]*[−√∣∠]?\d*(\.\d+)?[A-Za-zθαπσΣ]{1,2}[²³ⁿ⁻¹′₀-₉ᵢⱼ̄∣)\]}.,;:?!"°]*$/.test(w) || /^(P|n)\(.*\)?[.,;:?"]*$/.test(w) || /[\uE000-\uF8FF]/.test(w);
+  const PUA = /[\uE000-\uF8FF]/g, lebar = x => x.length + 5 * (x.match(PUA) || []).length; // matriks dan pecahan dikira selebar 6 aksara
+  function rapat(t) {
+    t = t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + SP).replace(/(\d) (?=(?:cm|km|kg|m|liter|jam|hari|minit|bulan|tahun|kali|unsur)(?![A-Za-z]))/g, '$1' + SP);
+    t = t.replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060'); // julat 11–20 tidak terputus
+    t = t.replace(/\b(sin|kos|tan) (?=[−\dθαx(])/g, '$1' + SP);
+    const w = t.split(' '), o = [w[0]];
+    // cantumkan ungkapan pendek (x = 5) sepenuhnya; dalam ungkapan panjang, putus sebelum operator sahaja
+    for (let i = 1; i < w.length; i++) o.push(OP.includes(w[i - 1]) && w[i - 1] ? SP : ' ', w[i]);
+    for (let i = 0; i < w.length; i++) {
+      if (!operan(w[i]) || (i && OP.includes(w[i - 1]) && w[i - 1])) continue;
+      let j = i, n = lebar(w[i]);
+      while (j + 2 < w.length && w[j + 1] && OP.includes(w[j + 1]) && operan(w[j + 2])) { n += 3 + lebar(w[j + 2]); j += 2; }
+      if (j > i && n <= 17) for (let k = i; k < j; k++) o[2 * k + 1] = SP;
+      i = Math.max(i, j);
+    }
+    return o.join('');
+  }
+  const matriks = c => '<span class="mx" role="img" aria-label="matriks ' + esc(c.replace(/\//g, ',')) + '">' + c.split('/').map(r => '<span class="mr">' + r.trim().split(/\s+/).map(x => '<i>' + esc(x) + '</i>').join('') + '</span>').join('') + '</span>';
+  // fxAnim: format asal untuk skrip animasi (matriks sahaja), supaya kapsyen animasi tidak berubah
+  const fxAnim = v => String(v ?? '').split(/⟦(.*?)⟧/).map((x, i) => i % 2 ? matriks(x) : esc(x)).join('');
+  const fx = v => {
+    const sim = [], simpan = h => String.fromCharCode(0xE000 + sim.push(h) - 1);
+    let t = String(v ?? '').replace(/⟦(.*?)⟧/g, (m, c) => simpan(matriks(c)));
+    t = t.replace(PCH, (m, p, a, b) => bukanPch(a, b) ? m : p + simpan('<span class="n-pc" role="math" aria-label="' + esc(a + ' per ' + b) + '"><span>' + esc(kupas(a)) + '</span><i>/</i><span>' + esc(kupas(b)) + '</span></span>'));
+    // "A = matriks" kekal sebaris: pelayar boleh memutuskan baris di tepi matriks atau pecahan walaupun ada ruang tetap
+    const h = esc(rapat(t));
+    return (sim.length ? h.split(' ').map(w => { const n = (w.match(PUA) || []).length; return n && n < 4 && w.length > 1 && w.length < 34 ? '<span class="n-rp">' + w + '</span>' : w; }).join(' ') : h).replace(PUA, c => sim[c.charCodeAt(0) - 0xE000]);
+  };
+  // (ad − bc) di bawah garis pecahan tidak perlukan kurungan
+  const kupas = a => { const m = a.match(/^\(([^()]*)\)$/); return m ? m[1] : a; };
   const pic = (n, cls = '') => `<img class="n-im ${cls}" src="${IMG}${esc(n)}.webp" alt="" decoding="async">`;
   const tile = g => `<div class="n-tile">${g.split('+').map(x => pic(x)).join('')}</div>`;
   const WARNA = ['#8c1d2c', '#0f6e6a', '#a35a00', '#2f56a6', '#6a3d9a', '#2e7d32', '#b0306a'];
   const SAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
-  // Isi kad: "1. …" jadi nombor langkah, "Contoh:" dan bahagian sebelum → ditebalkan supaya mudah diimbas
+  // Isi kad: "1. …" atau "① …" jadi nombor langkah, "= …" jadi sambungan, label di depan ditebalkan supaya mudah diimbas
+  const BLT = '①②③④⑤⑥⑦⑧⑨', cocok = t => (t.match(/\(/g) || []).length === (t.match(/\)/g) || []).length;
   const isi = y => {
-    const n = y.match(/^(\d)\. (.*)$/); if (n) return `<li class="n-num"><i>${n[1]}</i><span>${tebal(n[2])}</span></li>`;
-    return `<li>${tebal(y)}</li>`;
+    const n = y.match(/^(\d)\. (.*)$/) || y.match(/^([①-⑨]) ?(.*)$/);
+    if (n) return `<li class="n-num"><i>${BLT.includes(n[1]) ? BLT.indexOf(n[1]) + 1 : n[1]}</i><span>${tebal(n[2])}</span></li>`;
+    return `<li${/^= /.test(y) ? ' class="n-smb"' : ''}>${tebal(y)}</li>`;
   };
+  const label = (m, sambung) => `<b>${fx(m[1])}${sambung}`;
   const tebal = y => {
-    const c = y.match(/^(Contoh:|Sah =|Kuat =|Munasabah =|Meyakinkan =)(.*)$/); if (c) return `<b>${fx(c[1])}</b>${fx(c[2])}`;
-    const a = y.split(' → '); if (a.length === 2 && a[0].length <= 42) return `<b>${fx(a[0])}</b> → ${fx(a[1])}`;
+    const a = y.split(' → '); let m;
+    if ((m = y.match(/^(Contoh): (.+)$/)) || (a.length === 1 && (m = y.match(/^([^:=]{0,27}[^:=\s]): (.+)$/)))) return label(m, ':</b> ') + fx(m[2]);
+    if (a.length === 2 && a[0].length <= 42 && cocok(a[0])) return `<b>${fx(a[0])}</b> → ${fx(a[1])}`;
+    // "Polisi = kontrak insurans": istilah ditebalkan, tetapi bukan rumus atau ayat bersyarat
+    if (a.length === 1 && (m = y.match(/^([^=:,÷×+−]{1,30}) = ([^=]+)$/)) && cocok(m[1]) && !/^(Boleh|Jika|Kalau|Atau|Mesti|Nisbah|P\(|n\(|\d)/.test(m[1]) && (/[A-Za-z]{3}/.test(m[1]) || /^[a-z]{3}/i.test(m[2]))) return label(m, `</b> =${SP}`) + fx(m[2]);
     return fx(y);
   };
+  // Langkah kira: nombor ikut ①②③ jika ada. Baris "= …" ialah sambungan langkah sebelumnya, tidak bernombor.
+  function langkah(L, sorok) {
+    const bulat = L.some(x => BLT.includes(x[0])); let n = 0;
+    return L.map((x, i) => {
+      const k = BLT.indexOf(x[0]), smb = bulat ? k < 0 : i > 0 && /^= /.test(x);
+      if (!smb) n = bulat ? k + 1 : n + 1;
+      return `<li${smb ? ' class="n-smb"' : ` value="${n}"`}${sorok ? ` hidden data-t="${esc(x)}"` : ''}>${fx(k < 0 ? x : x.slice(1).trim())}</li>`;
+    }).join('');
+  }
+  // Soalan panjang: maklumat dipecahkan satu baris satu, kemudian apa yang dicari
+  function soalan(q) {
+    const p = q.split(/([.?])\s+(?=[A-Z0-9"∠⟦])/), ay = [];
+    for (let i = 0; i < p.length; i += 2) ay.push(p[i] + (p[i + 1] || ''));
+    let j = ay.length; while (j > 0 && (/\?$/.test(ay[j - 1]) || /^(Cari|Kira|Berapa|Nyatakan|Hitung|Taip)\b/.test(ay[j - 1]))) j--;
+    if (j < 2 || j === ay.length || q.length < 95) return `<p>${fx(q)}</p>`;
+    return `<div class="n-soal"><ul>${ay.slice(0, j).map(x => `<li>${fx(x.replace(/\.$/, ''))}</li>`).join('')}</ul><p>${fx(ay.slice(j).join(' '))}</p></div>`;
+  }
   // Tetapan paparan (saiz tulisan, papar semua) disimpan dalam peranti ini sahaja
   const ingat = { baca(k, l) { try { return localStorage.getItem('nota-' + k) ?? l; } catch (e) { return l; } }, simpan(k, v) { try { localStorage.setItem('nota-' + k, v); } catch (e) { } } };
   const SAIZ = [1, 1.15, 1.3, 1.5];
@@ -87,6 +146,8 @@
     seterusnya();
     return true;
   }
+  // Rajah: rajah-t5.js dahulu, kemudian rajah asal dalam halaman
+  const rajah = (f, ctx) => !f ? '' : window.NOTA_RAJAH?.[f] ? window.NOTA_RAJAH[f]() : ctx.fig(f);
   const btnSay = (t, label = 'Dengar') => canSay ? `<button type="button" class="n-say" data-say="${esc(t)}" aria-label="${label}">${SAY}</button>` : '';
 
   // ---------- Semak jawapan ----------
@@ -129,7 +190,7 @@
     const satu = d.s.length === 1;
     const nodes = satu
       ? d.s[0].b.map((x, i) => `<button type="button" class="pmn n-go n-pk" data-j="k-0-${i}" style="--c:${WARNA[i % WARNA.length]}">${pic(x.g.split('+')[0])}<h5>${fx(x.h)}</h5></button>`)
-      : d.s.map((s, i) => `<button type="button" class="pmn n-go" data-j="${id(s)}" style="--c:${WARNA[i % WARNA.length]}"><h5>${esc(s.id)} ${esc(s.t)}</h5><ul>${s.b.map(x => `<li>${fx(x.h)}</li>`).join('')}</ul></button>`);
+      : d.s.map((s, i) => `<button type="button" class="pmn n-go" data-j="${id(s)}" style="--c:${WARNA[i % WARNA.length]}"><h5>${esc(s.id)} ${fx(s.t)}</h5><ul>${s.b.map(x => `<li>${fx(x.h)}</li>`).join('')}</ul></button>`);
     const half = Math.ceil(nodes.length / 2);
     h += `<section class="pm n-peta" id="n-peta"><div class="pmt">Peta minda · tekan satu kotak</div><div class="pmg"><svg class="pml" aria-hidden="true"></svg>
       <div class="pmc pmL">${nodes.slice(0, half).join('')}</div><div class="pmm">${pic(d.e, 'n-pmimg')}<b>Bab ${d.n}</b>${esc(ctx.tajuk)}</div><div class="pmc pmR">${nodes.slice(half).join('')}</div></div></section>`;
@@ -138,7 +199,7 @@
     // Subtopik
     d.s.forEach((s, i) => {
       const c = WARNA[i % WARNA.length];
-      h += `<section class="n-sec" id="${id(s)}" style="--c:${c}"><header class="n-shead"><span class="n-no">${esc(s.id)}</span><h4>${esc(s.t)}${s.hal ? `<small class="n-hal">Buku teks m/s ${esc(s.hal)}</small>` : ''}</h4>
+      h += `<section class="n-sec" id="${id(s)}" style="--c:${c}"><header class="n-shead"><span class="n-no">${esc(s.id)}</span><h4>${fx(s.t)}${s.hal ? `<small class="n-hal">Buku teks m/s ${esc(s.hal)}</small>` : ''}</h4>
         ${canSay ? `<button type="button" class="n-main" aria-pressed="false">${SAY}<span>Dengar subtopik ini</span></button>` : ''}</header>`;
       const ada = ['nota', (s.anim || s.animgo) && 'anim', s.kira.length && 'kira', s.latih.length && 'latih'].filter(Boolean);
       if (ada.length > 1) h += `<div class="n-tabs" role="tablist" aria-label="Bahagian ${esc(s.id)}" style="--n:${ada.length}">${ada.map((k, j) => `<button type="button" role="tab" class="n-tb" id="t-${i}-${k}" data-p="${k}" aria-controls="p-${i}-${k}" aria-selected="${!j}">${pic(TAB[k][0])}<span>${TAB[k][1]}</span></button>`).join('')}</div>`;
@@ -146,11 +207,12 @@
       const tutup = k => { const n = ada[ada.indexOf(k) + 1]; return (n ? `<button type="button" class="n-lagi" data-p="${n}">Seterusnya: ${TAB[n][1]} ▼</button>` : '') + '</div>'; };
       // 1. Nota
       h += buka('nota');
-      if (s.bayang) h += `<div class="n-bayang" data-t="${esc('Bayangkan. ' + s.bayang)}">${pic('thought-balloon')}<p><b>Bayangkan: </b>${fx(s.bayang)}</p>${btnSay('Bayangkan. ' + s.bayang)}</div>`;
+      const by = (s.bayang || '').replace(/^Bayangkan (.)/, (m, c) => c.toUpperCase());
+      if (by) h += `<div class="n-bayang" data-t="${esc('Bayangkan. ' + by)}">${pic('thought-balloon')}<p><b>Bayangkan: </b>${fx(by)}</p>${btnSay('Bayangkan. ' + by)}</div>`;
       h += `<div class="n-grid${s.b.length === 4 || s.b.length === 2 ? ' n-g2' : ''}">`;
       s.b.forEach((x, j) => {
         const t = x.h + '. ' + x.c.join('. ');
-        h += `<article class="n-card" id="k-${i}-${j}" data-t="${esc(t)}">${tile(x.g)}<h5>${fx(x.h)}</h5>${btnSay(t)}<div class="n-body">${ctx.fig(x.f)}<ul>${x.c.map(isi).join('')}</ul></div></article>`;
+        h += `<article class="n-card" id="k-${i}-${j}" data-t="${esc(t)}">${tile(x.g)}<h5>${fx(x.h)}</h5>${btnSay(t)}<div class="n-body">${rajah(x.f, ctx)}<ul>${x.c.map(isi).join('')}</ul></div></article>`;
       });
       h += '</div>' + tutup('nota');
       // 2. Animasi
@@ -165,9 +227,9 @@
         h += buka('kira');
         s.kira.forEach((k, j) => {
           h += `<div class="n-kira" data-n="${k.l.length}"><div class="n-kh">${pic('abacus')}<div><small>Jom kira ${j + 1}</small><b>${fx(k.t)}</b></div></div>
-          <div class="n-q"><p>${fx(k.q)}</p>${btnSay(k.q, 'Dengar soalan')}</div>
+          <div class="n-q">${soalan(k.q)}${btnSay(k.q, 'Dengar soalan')}</div>
           <div class="n-rumus">${k.f.map(x => `<div>${fx(x)}</div>`).join('')}</div>
-          <ol class="n-step">${k.l.map(x => `<li hidden data-t="${esc(x)}">${fx(x)}</li>`).join('')}</ol>
+          <ol class="n-step">${langkah(k.l, true)}</ol>
           <div class="n-ans" hidden data-t="${esc(k.a)}">✅ <b>${fx(k.a)}</b></div>
           <div class="n-acts"><button type="button" class="n-next">Langkah seterusnya ▶</button><button type="button" class="n-all">Tunjuk semua</button><button type="button" class="n-reset" hidden>Ulang</button></div></div>`;
         });
@@ -180,7 +242,7 @@
           h += `<div class="n-lq" data-k="${esc(t.k)}"><div class="n-q"><p><b>${j + 1}.</b> ${fx(t.q)}</p>${btnSay(t.q, 'Dengar soalan')}</div>
             <form class="n-cek"><input type="text" inputmode="text" autocomplete="off" aria-label="Jawapan soalan ${j + 1}" placeholder="Taip jawapan"><button type="submit">Semak</button></form>
             <p class="n-fb" aria-live="polite"></p>
-            <details><summary>Lihat jalan kira</summary><ol>${t.l.map(x => `<li>${fx(x)}</li>`).join('')}</ol><p class="n-jw">Jawapan: <b>${fx(t.a)}</b></p></details></div>`;
+            <details><summary>Lihat jalan kira</summary><ol>${langkah(t.l)}</ol><p class="n-jw">Jawapan: <b>${fx(t.a)}</b></p></details></div>`;
         });
         h += '</div>' + tutup('latih');
       }
@@ -189,14 +251,14 @@
     // Kata kunci
     h += `<section class="n-sec n-kata" id="n-kata" style="--c:#a35a00"><header class="n-shead">${pic('old-key', 'n-hic')}<h4>Kata kunci</h4></header><p class="n-tip">Tekan kad untuk lihat maksudnya.</p><div class="n-flips">`;
     d.kata.forEach(k => {
-      h += `<button type="button" class="n-flip" data-say="${esc(k.k + '. ' + k.m)}" aria-pressed="false"><span class="n-f1">${pic(k.g)}<b>${fx(k.k)}</b></span><span class="n-f2"><b>${fx(k.k)}</b>${fx(k.m)}</span></button>`;
+      h += `<button type="button" class="n-flip" data-say="${esc(k.k + '. ' + k.m)}" aria-pressed="false"><span class="n-f1">${pic(k.g)}<b>${fx(k.k)}</b></span><span class="n-f2"><b>${fx(k.k)}</b><span>${fx(k.m)}</span></span></button>`;
     });
     h += '</div></section>';
     // Kuiz pantas
     h += `<section class="n-sec n-kuiz" id="n-kuiz" style="--c:#2f56a6"><header class="n-shead">${pic('brain', 'n-hic')}<h4>Kuiz pantas</h4><span class="n-skor" aria-live="polite">0 / ${d.uji.length}</span></header>`;
     d.uji.forEach((u, j) => {
       h += `<div class="n-mcq" data-a="${u.a}" data-e="${esc(u.e)}"><div class="n-q"><p><b>${j + 1}.</b> ${fx(u.q)}</p>${btnSay(u.q + '. ' + u.o.map((o, i) => 'ABCD'[i] + ', ' + o).join('. '), 'Dengar soalan')}</div>
-        <div class="n-opts">${u.o.map((o, i) => `<button type="button" class="n-opt" data-i="${i}"><span>${'ABCD'[i]}</span>${fx(o)}</button>`).join('')}</div><p class="n-fb" aria-live="polite"></p></div>`;
+        <div class="n-opts">${u.o.map((o, i) => `<button type="button" class="n-opt" data-i="${i}"><span>${'ABCD'[i]}</span><div>${fx(o)}</div></button>`).join('')}</div><p class="n-fb" aria-live="polite"></p></div>`;
     });
     h += '<button type="button" class="n-ulang" hidden>Cuba kuiz sekali lagi</button></section>';
     // Pautan
@@ -207,11 +269,6 @@
     const el = box.querySelector('.n-anim');
     animasi = null;
     try { if (el) animasi = window.ANIM?.[el.dataset.anim]?.(el, window.NOTA) || null; } catch (e) { console.error(e); el.remove(); }
-    if (!box.querySelector('.n-atas')) {
-      const a = document.createElement('button');
-      a.type = 'button'; a.className = 'n-atas'; a.setAttribute('aria-label', 'Kembali ke peta minda'); a.textContent = '⬆️';
-      box.append(a);
-    }
   }
 
   function papar(box) {
@@ -302,7 +359,7 @@
         m.querySelectorAll('.n-opt').forEach(o => { o.disabled = true; if (+o.dataset.i === +m.dataset.a) o.classList.add('ok'); });
         if (!ok) b.classList.add('no');
         const fb = m.querySelector('.n-fb');
-        fb.textContent = (ok ? '🎉 Betul! ' : '❌ Jawapan betul: ' + 'ABCD'[+m.dataset.a] + '. ') + m.dataset.e;
+        fb.innerHTML = (ok ? '🎉 Betul! ' : '❌ Jawapan betul: ' + 'ABCD'[+m.dataset.a] + '. ') + fx(m.dataset.e);
         fb.className = 'n-fb ' + (ok ? 'ok' : 'no');
         if (ok) m.dataset.ok = 1;
         const sec = m.closest('.n-kuiz'), all = sec.querySelectorAll('.n-mcq'), dn = sec.querySelectorAll('.n-mcq[data-done]').length, sk = sec.querySelectorAll('.n-mcq[data-ok]').length;
@@ -313,16 +370,15 @@
       }
       if (b.classList.contains('tx-animgo')) { const a = box.querySelector('.n-anim'); if (a) { if (b.dataset.tab) animasi?.buka(b.dataset.tab); scr(a); } return; }
       if (b.classList.contains('n-go')) { const t = document.getElementById(b.dataset.j); if (t?.classList.contains('n-card')) bukaPn(t.closest('.n-sec'), 'nota'); scr(t); return; }
-      if (b.classList.contains('n-atas')) { henti(); scr(box.querySelector('.n-peta') || box); return; }
     });
-    const atas = () => { const a = box.querySelector('.n-atas'), p = box.querySelector('.n-peta'); if (a && p) a.classList.toggle('show', p.getBoundingClientRect().bottom < 0 && box.getBoundingClientRect().bottom > innerHeight * 0.6);
+    const jejak = () => {
       // Tanda bahagian yang sedang dibaca pada bar navigasi
       const nav = box.querySelector('.n-nav'); if (!nav) return;
       let kini = null; nav.querySelectorAll('.n-cip').forEach(c => { const t = document.getElementById(c.dataset.j); if (t && t.getBoundingClientRect().top < innerHeight * 0.35) kini = c; });
       nav.querySelectorAll('.n-cip').forEach(c => { if (c === kini) { if (c.getAttribute('aria-current') !== 'true') { c.setAttribute('aria-current', 'true'); nav.scrollTo({ left: c.offsetLeft - nav.clientWidth / 2 + c.offsetWidth / 2 }); } } else c.removeAttribute('aria-current'); });
     };
-    addEventListener('scroll', atas, { passive: true });
+    addEventListener('scroll', jejak, { passive: true });
   }
 
-  window.NOTA = { render, henti, semak, bacaan, cakap, fx, pic };
+  window.NOTA = { render, henti, semak, bacaan, cakap, fx: fxAnim, pic };
 })();
