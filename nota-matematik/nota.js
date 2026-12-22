@@ -159,6 +159,16 @@
   };
   const bersih = s => String(s).toLowerCase().replace(/−/g, '-').replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\s+/g, '')
     .replace(/^rm/, '').replace(/^[a-z]=/, '');
+  // ketaksamaan linear x, y → { p, q, c, o }: px + qy + c o 0, dengan o ialah ≥ atau >
+  function tksm(s) {
+    const m = s.match(/^([-+\dxy.]+)([≥≤<>])([-+\dxy.]+)$/); if (!m) return null;
+    const r = { p: 0, q: 0, c: 0, o: m[2] === '≥' || m[2] === '≤' ? '≥' : '>' }, g = m[2] === '≤' || m[2] === '<' ? -1 : 1;
+    for (const [sb, t] of [[m[1], g], [m[3], -g]]) for (const w of sb.match(/[-+]?[^-+]+/g) || []) {
+      const v = w.match(/^([-+]?)(\d*\.?\d*)([xy]?)$/); if (!v || (!v[2] && !v[3])) return null;
+      r[{ x: 'p', y: 'q', '': 'c' }[v[3]]] += t * (v[1] === '-' ? -1 : 1) * (v[2] === '' ? 1 : +v[2]);
+    }
+    return r;
+  }
   function semak(input, kunci) {
     const a = bersih(input), k = bersih(kunci);
     if (!a) return null;
@@ -170,6 +180,8 @@
       if (isNaN(v)) return false;
       return Math.abs(v - kn) <= Math.max(0.006, Math.abs(kn) * 0.002);
     }
+    const p = tksm(a), r = tksm(k); // 3y + 5x ≥ 30 sama dengan 5x + 3y ≥ 30
+    if (p && r) { const m = r.p || r.q || r.c, n = r.p ? p.p : r.q ? p.q : p.c, t = n / m; return p.o === r.o && t > 0 && ['p', 'q', 'c'].every(i => Math.abs(p[i] - r[i] * t) < 1e-6); }
     return a.replace(/[.!]/g, '') === k.replace(/[.!]/g, '');
   }
 

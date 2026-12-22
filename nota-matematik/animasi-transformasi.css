@@ -128,9 +128,9 @@
 .lg-v1{fill:color-mix(in srgb,var(--o) 22%,var(--kt));stroke:var(--o);stroke-width:2.4}.lg-v2{fill:color-mix(in srgb,var(--i) 8%,var(--kt));stroke:var(--i);stroke-width:2.4}.lg-hs{fill:color-mix(in srgb,var(--al) 14%,var(--kt));stroke:var(--al);stroke-width:2}.lg-u{fill:var(--i)}
 /* Kebarangkalian */
 .kb-k{fill:var(--kt);stroke:#b9c0ca;stroke-width:1.6}.kb-k.on{fill:color-mix(in srgb,var(--i2) 34%,var(--kt));stroke:var(--i2);stroke-width:2.4}.kb-x{fill:#e3e6ea}
-.kb-bg{fill:color-mix(in srgb,var(--al) 10%,var(--kt));stroke:var(--al);stroke-width:3}.kb-bt{stroke:var(--al);stroke-width:6;stroke-linecap:round}.kb-bl{stroke:#fff;stroke-width:2}.kb-kd{stroke:#fff;stroke-width:1.6}.kb-b0{fill:var(--i)}.kb-b1{fill:var(--o)}.kb-b2{fill:var(--tg)}
+.kb-bg{fill:color-mix(in srgb,var(--al) 10%,var(--kt));stroke:var(--al);stroke-width:3}.kb-bt{stroke:var(--al);stroke-width:6;stroke-linecap:round}.kb-bl{stroke:#fff;stroke-width:2}.kb-kd{stroke:#fff;stroke-width:1.6}.kb-b0{fill:var(--i)}.kb-b1{fill:var(--o)}.kb-b2{fill:var(--tg)}.kb-b3{fill:var(--i2)}
 .kb-kt{fill:var(--kt);stroke:#b9c0ca;stroke-width:2}.kb-kt.sm{stroke:var(--i2);stroke-width:3}.kb-kt.bz{stroke:var(--i);stroke-width:3}
-.kb-cb{stroke:#6b7280;stroke-width:3}.kb-cb.on{stroke:var(--i2);stroke-width:4.6}.kb-cb.p{stroke:#d5d9df}.kb-nd{fill:var(--o)}.kb-nd.w1{fill:var(--i)}.kb-nd.w2{fill:var(--tg)}
+.kb-cb{stroke:#6b7280;stroke-width:3}.kb-cb.on{stroke:var(--i2);stroke-width:4.6}.kb-cb.p{stroke:#d5d9df}.kb-nd{fill:var(--o)}.kb-nd.w1{fill:var(--i)}.kb-nd.w2{fill:var(--tg)}.kb-nd.w3{fill:var(--i2)}.kb-nd.w4{fill:light-dark(#a87700,#ffc23d)}
 .kb-a{fill:color-mix(in srgb,var(--o) 32%,var(--kt))}.kb-b{fill:color-mix(in srgb,var(--i) 28%,var(--kt))}
 /* Serakan */
 .sr-b1{fill:color-mix(in srgb,var(--o) 13%,var(--kt))}.sr-b2{fill:color-mix(in srgb,var(--tg) 13%,var(--kt))}.sr-ms{stroke:var(--ink);stroke-width:2.6}.sr-kt{fill:color-mix(in srgb,var(--o) 26%,var(--kt));stroke:var(--ink);stroke-width:2.4}.sr-md{stroke:var(--i);stroke-width:4}.sr-mn{stroke:var(--al);stroke-width:3;stroke-dasharray:7 4}.sr-ss{stroke:var(--i);stroke-width:4;opacity:.75}.sr-sg{fill:color-mix(in srgb,var(--i2) 22%,transparent)}.sr-hn{fill:none;stroke:#9aa1ab;stroke-width:2;stroke-dasharray:3 3}

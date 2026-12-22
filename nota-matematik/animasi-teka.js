@@ -28,7 +28,7 @@
       persilangan: ["P ∩ Q ialah kawasan…",["bertindih sahaja","semua bulatan","luar bulatan"],"∩ bermaksud ada dalam **kedua-dua** set."],
       kesatuan: ["Unsur yang ada dalam P sahaja. Masuk dalam P ∪ Q?",["Masuk","Tidak masuk"],"∪ bermaksud ada dalam P **atau** Q, atau kedua-duanya."],
       gabung: ["(P ∪ Q) ∩ R. Mana satu dibuat dahulu?",["P ∪ Q","∩ R","mana-mana pun boleh"],"**Kurungan dahulu**, sama seperti pengiraan biasa."],
-      bilangan: ["Kenapa bukan 135 orang?",["50 orang dikira dua kali","50 orang ponteng","50 orang tersalah kelas"],"50 orang memilih **kedua-duanya**. Sebab itu mula mengisi dari tengah."]
+      bilangan: ["65 orang pilih Bahasa Melayu dan 70 orang pilih Sejarah. Kenapa jumlahnya bukan 135 orang?",["50 orang dikira dua kali","50 orang ponteng","50 orang tersalah kelas"],"50 orang memilih **kedua-duanya**. Sebab itu mula mengisi dari tengah."]
     },
     rangkaian: {
       darjah: ["Graf ini ada 7 tepi. Jumlah semua darjah ialah…",["14","7","49"],"Setiap tepi ada **dua hujung**, jadi 2 × 7 = 14."],
@@ -38,7 +38,7 @@
       pokok: ["Pokok dengan 5 bucu mempunyai berapa tepi?",["4","5","6"],"Tepi = **bucu − 1**."]
     },
     ketaksamaan: {
-      kata: ["Boleh naik atau tidak?",["Boleh naik","Tidak boleh naik"],"Tepat pun dikira! Sebab itu ada tanda \"=\": t **≥** 120."],
+      kata: ["Syarat permainan: tinggi (t) sekurang-kurangnya 120 cm. Murid yang tepat 120 cm…",["Boleh naik","Tidak boleh naik"],"Tepat pun dikira! Sebab itu ada tanda \"=\": t **≥** 120."],
       titik: ["Titik (2, 6) dan garis y = −2x + 6. Titik itu berada…",["di atas garis","pada garis","di bawah garis"],"Garis di x = 2 ialah y = 2. Titik ini y = 6, jadi **lebih tinggi**."],
       satu: ["Tanda > tanpa \"sama dengan\". Garisnya…",["sempang","padu","tidak perlu dilukis"],"Titik pada garis **tidak termasuk**, jadi guna garis sempang."],
       sistem: ["Dua rantau dilorek. Jawapannya ialah…",["kawasan bertindih","semua kawasan","kawasan kosong"],"Mesti memenuhi **semua syarat serentak**."],

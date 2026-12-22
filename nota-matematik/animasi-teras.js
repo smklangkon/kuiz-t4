@@ -31,7 +31,7 @@
       garis.value = Math.round((st.i + st.u) / A.F.length * 1000);
       if (k !== kap) { kap = k; $('.tx-kap small').textContent = A.tajuk || `Langkah ${st.i + 1} daripada ${A.F.length}`; $('.tx-kap p').innerHTML = kaya(f.c); }
     }
-    const sebut = s => (K.sebut ? K.sebut(s) : s).replace(/\*\*/g, '').replace(/−½/g, 'negatif setengah').replace(/(^|[\s(=])−(?=\d)/g, '$1negatif ');
+    const sebut = s => (K.sebut ? K.sebut(s) : s).replace(/\*\*/g, '').replace(/(\d)[ \u00a0](?=\d{3}(?!\d))/g, '$1').replace(/−½/g, 'negatif setengah').replace(/(^|[\s(=])−(?=\d)/g, '$1negatif ');
     const bicara = () => { if (st.suara) N.cakap([{ t: sebut(A.F[st.i].c) }]); };
     const bercakap = () => st.suara && 'speechSynthesis' in window && speechSynthesis.speaking;
     function detik(t) {

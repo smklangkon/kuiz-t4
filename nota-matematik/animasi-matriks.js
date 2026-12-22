@@ -2,7 +2,7 @@
 // Rujukan utama: Buku Teks Matematik KSSM Tingkatan 5, m/s 42–64.
 (function () {
   const W = 480, H = 330, f1 = v => v.toFixed(1), bul = n => Math.round(n * 1e6) / 1e6 + 0;
-  const nm = n => String(bul(Math.round(n * 100) / 100)).replace('-', '−'), kr = n => n < 0 ? `(${nm(n)})` : nm(n);
+  const nm = n => String(bul(Math.round(n * 100) / 100)).replace('-', '−').replace(/^(−?\d+)(\d{3})$/, '$1 $2'), kr = n => n < 0 ? `(${nm(n)})` : nm(n);
   const ep = (a, b) => { while (b) [a, b] = [b, a % b]; return Math.abs(a); };
   const pec = (a, b) => { const g = ep(a, b) || 1; a /= g; b /= g; if (b < 0) { a = -a; b = -b; } return b === 1 ? nm(a) : `${a < 0 ? '−' : ''}${Math.abs(a)}/${b}`; };
   const lembut = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), sel = (u, a, b) => lembut((u - a) / (b - a)), lp = (a, b, t) => a + (b - a) * t;

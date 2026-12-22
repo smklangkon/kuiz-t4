@@ -1,7 +1,7 @@
 // Animasi graf fungsi kuadratik (Matematik T4 Bab 1). Perlu animasi-teras.js.
 // Rujukan utama: Buku Teks Matematik KSSM Tingkatan 4, m/s 7–25.
 (function () {
-  const W = 480, H = 330, f1 = v => v.toFixed(1), nm = n => String(Math.round(n * 100) / 100 + 0).replace('-', '−'), kr = n => n < 0 ? `(${nm(n)})` : nm(n), p5 = n => n === .5 ? '½' : n === -.5 ? '−½' : nm(n);
+  const W = 480, H = 330, f1 = v => v.toFixed(1), nm = n => String(Math.sign(n) * Math.round(Math.abs(n) * 100 + 1e-7) / 100 + 0).replace('-', '−'), kr = n => n < 0 ? `(${nm(n)})` : nm(n), p5 = n => n === .5 ? '½' : n === -.5 ? '−½' : nm(n);
   const lembut = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), sel = (u, a, b) => lembut((u - a) / (b - a));
   const F = (z, x) => z.a * x * x + z.b * x + z.c, puncak = z => { const h = -z.b / (2 * z.a); return [h, F(z, h)]; };
   const akar = z => { const D = z.b * z.b - 4 * z.a * z.c; if (D < -1e-9) return []; if (Math.abs(D) < 1e-9) return [-z.b / (2 * z.a)]; return [(-z.b - Math.sqrt(D)) / (2 * z.a), (-z.b + Math.sqrt(D)) / (2 * z.a)].sort((a, b) => a - b); };

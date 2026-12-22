@@ -23,7 +23,7 @@
       _: { g: 'thinking-face', n: 'Penaakulan Logik' },
       pernyataan: { g: 'speech-balloon', s: 'Detektif hanya percaya ayat yang boleh disemak benar atau palsu. Soalan dan arahan bukan petunjuk!', m: 'Cuba teka: pernyataan atau bukan, sebelum jawapan keluar.' },
       majmuk: { g: 'light-bulb', s: 'Lampu bilik darjah menyala bila suis 1 DAN suis 2 dihidupkan? Atau cukup salah satu? Itulah "dan" lawan "atau".', m: 'Bila "atau" jadi palsu? Cari kesnya.' },
-      implikasi: { g: 'right-arrow', s: 'Cikgu berkata: "Jika kamu siap kerja rumah, maka kamu boleh rehat." Bilakah cikgu dikira mungkir janji?', m: 'Cari satu-satunya baris yang menjadikan implikasi palsu.' },
+      implikasi: { g: 'right-arrow', s: 'Cikgu berkata: "Jika kamu siap kerja rumah, maka kamu boleh rehat." Bilakah cikgu dikira mungkir janji?', m: 'Akas, songsangan atau kontrapositif: yang manakah sentiasa sama nilai dengan implikasi?' },
       hujah: { g: 'balance-scale', s: 'Peguam di mahkamah guna hujah deduktif: daripada peraturan umum kepada kes khusus.', m: 'Kenal pasti bentuk I, II atau III.' },
       induktif: { g: 'magnifying-glass-tilted-right', s: 'Saintis melihat corak daripada beberapa ujian, kemudian membuat kesimpulan umum.', m: 'Cari corak dan tulis dalam sebutan n.' }
     },
@@ -45,7 +45,7 @@
     ketaksamaan: {
       _: { g: 'shopping-cart', n: 'Ketaksamaan Linear' },
       kata: { g: 'speech-balloon', s: 'Iklan berkata "selebih-lebihnya RM20" dan "sekurang-kurangnya 5 orang". Setiap frasa ada simbolnya.', m: 'Sebut simbol sebelum animasi menukarnya.' },
-      titik: { g: 'round-pushpin', s: 'Garis lurus macam pagar padang. Titik di atas pagar dikira atau tidak? Bergantung pada garis padu atau sempang.', m: 'Bezakan garis padu dengan garis putus-putus.' },
+      titik: { g: 'round-pushpin', s: 'Garis lurus macam pagar yang membahagi padang kepada dua. Setiap titik berada di sebelah atas, di sebelah bawah atau tepat pada pagar.', m: 'Teka kedudukan setiap titik sebelum animasi mengiranya.' },
       satu: { g: 'paintbrush', s: 'Kawasan berlorek ialah semua jawapan yang dibenarkan, macam zon selamat dalam permainan.', m: 'Uji titik (0, 0) untuk tentukan sebelah mana dilorek.' },
       sistem: { g: 'puzzle-piece', s: 'Syarat masuk pertandingan: umur, markah DAN kehadiran. Rantau sepunya ialah murid yang lulus SEMUA syarat.', m: 'Lihat rantau mengecil bila setiap syarat ditambah.' },
       cerita: { g: 'busts-in-silhouette', s: 'Kantin mahu untung tetapi bajet terhad. Ketaksamaan membantu membuat keputusan.', m: 'Tukar ayat situasi kepada ketaksamaan.' }
@@ -140,9 +140,9 @@
     pemodelan: {
       _: { g: 'robot', n: 'Pemodelan Matematik' },
       kitaran: { g: 'repeat-button', s: 'Ahli sains data meramal cuaca, harga dan populasi dengan model matematik.', m: 'Ingat 6 langkah pemodelan mengikut urutan.' },
-      beras: { g: 'shopping-cart', s: 'Beg beras besar atau kecil, mana lebih berbaloi? Model matematik membantu ibu bapa berbelanja.', m: 'Bandingkan harga seunit, bukan harga sebungkus.' },
+      beras: { g: 'shopping-cart', s: 'Beras lebih murah di kedai yang jauh, tetapi petrol perlu dibayar juga. Model matematik membantu kita membuat pilihan.', m: 'Bandingkan jimat harga beras (S) dengan tambahan kos petrol (T).' },
       jenis: { g: 'chart-increasing', s: 'Ada corak yang naik sekata, ada yang melengkung, ada yang meletup! Kenali tiga bentuk model.', m: 'Padankan corak data dengan bentuk graf.' },
-      linear: { g: 'automobile', s: 'Tambang teksi: caj asas ditambah kadar tetap setiap kilometer.', m: 'Cari kecerunan dan pintasan-y model.' },
+      linear: { g: 'automobile', s: 'Lebih jauh kereta bergerak, lebih banyak petrol digunakan. Berapa liter perlu diisi sebelum balik kampung?', m: 'Cari k dahulu, kemudian guna model y = kx.' },
       kuadratik: { g: 'water-wave', s: 'Air pancut di taman membentuk lengkungan parabola.', m: 'Kenal pasti titik maksimum dalam model.' },
       eksponen: { g: 'money-bag', s: 'Bakteria membiak dua kali ganda dan simpanan tumbuh dengan faedah kompaun. Itulah pertumbuhan eksponen.', m: 'Perhatikan bagaimana pertumbuhan makin laju.' }
     }

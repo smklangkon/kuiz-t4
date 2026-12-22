@@ -2,7 +2,7 @@
 // Rujukan utama: Buku Teks Matematik KSSM Tingkatan 4, m/s 184–208.
 (function () {
   const W = 480, H = 400, f1 = v => v.toFixed(1), rd = n => Math.round(n * 1e6) / 1e6 + 0;
-  const nm = n => String(rd(Math.round(n * 100) / 100)).replace('-', '−').replace(/^(−?\d)(\d{3})$/, '$1$2'), ngam = n => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, tiga = n => Math.abs(n * 3 - Math.round(n * 3)) < 1e-6;
+  const nm = n => String(rd(Math.round(n * 100) / 100)).replace('-', '−').replace(/^(−?\d+)(\d{3})$/, '$1 $2'), ngam = n => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, tiga = n => Math.abs(n * 3 - Math.round(n * 3)) < 1e-6;
   const num = n => { if (ngam(n) || !tiga(n)) return nm(n); const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a < 10) return nm(n); return `${s}${Math.floor(a + 1e-9)}${Math.abs(a % 1 - 1 / 3) < 1e-6 ? '⅓' : '⅔'}`; };
   const pecahan = n => ngam(n) || !tiga(n) ? nm(n) : `${n < 0 ? '−' : ''}${Math.round(Math.abs(n) * 3)}/3`;
   const eqp = (n, unit) => `${ngam(n) || tiga(n) ? '=' : '≈'} **${pecahan(n)} ${unit}**`;
