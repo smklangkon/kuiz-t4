@@ -38,7 +38,13 @@
   const kunci = a => `<ol class="tx-kunci">${a.map(x => `<li>${x}</li>`).join('')}</ol>`, kes = (l, s, z) => ({ l, s, z });
   const ep = (a, b) => { while (b) [a, b] = [b, a % b]; return Math.abs(a); };
   const lukisSoal = (q, W, H, L) => ({ F: [{ c: 'Fikir dahulu, kemudian pilih jawapan.', d: 1 }], lukis: () => L ? L() : teks(W / 2, H / 2 + 40, '?', 'o', 120), atas: () => `<span class="tx-soal">${q}</span>`, label: 'Soalan' });
-  G.ALAT = { f1, bul, ngam, nm, rm, kr, had, lembut, sel, lp, bawah, teks, teksM, muat, pjg, ln, lalu, petak, bulat, gbr, panah, satah, kerja, lilit, teksL, baris, lebar, ing, jad, kunci, kes, ep, lukisSoal };
+  // carta air terjun: R = [{t, v, j: 'm' jumlah | 't' tolak | 'b' baki, k: langkah}]
+  const terjun = (R, i, u, { y = 16, h = 44, x0 = 176, x1 = 364, wl = 160 } = {}) => {
+    let b = 0, lo = 0, hi = 1; const P = R.map(r => { const a = r.j === 'm' ? 0 : r.j === 't' ? b : 0; b = r.j === 'm' ? r.v : r.j === 't' ? b - r.v : b; if (r.j === 'b') r.v = bul(b); lo = Math.min(lo, b); hi = Math.max(hi, b); return r.j === 't' ? [b, a] : [0, b]; }), px = v => x0 + (v - lo) / (hi - lo) * (x1 - x0); let s = '';
+    R.forEach((r, q) => { const S = R.filter(e => e.k === r.k), n = S.indexOf(r), t = i > r.k ? 1 : i === r.k ? sel(u, n / S.length * .75, n / S.length * .75 + .22) : 0; if (t <= 0) return; const Y = y + q * h, [a, c] = P[q].map(px).sort((e, f) => e - f), k = r.j === 't' ? 'tj-t' : r.j === 'm' ? 'tj-m' : r.v < 0 ? 'tj-n' : 'tj-b', w = (c - a) * t; s += teksM(x0 - 10, Y + h * .5 + 5, r.t, r.j === 'b' ? 'h' : '', 16, wl, t, 'end') + petak(r.j === 't' ? c - w : a, Y + 5, Math.max(w, 1.5), h - 12, k, 1, 5) + teksM(472, Y + h * .5 + 6, (r.j === 't' ? '− ' : '') + rm(r.v), r.j === 't' ? 'r' : r.j === 'b' ? (r.v < 0 ? 'r' : 'h') : 'o1', 17, 88, t, 'end') + (q && r.j !== 'm' ? ln(px(r.j === 't' ? P[q][1] : P[q][1]), Y - 7, px(P[q][1]), Y + 5, 'tj-g', t) : ''); }); return s;
+  };
+  const sen = v => Math.round(v * 100 + 1e-6) / 100, sebutRM = s => s.replace(/RM(\d+(?:\s\d{3})*)(?:\.(\d\d))?/g, (_, a, b) => a.replace(/\s/g, '') + ' ringgit' + (b && b !== '00' ? ` ${+b} sen` : ''));
+  G.ALAT = { f1, bul, ngam, nm, rm, kr, had, lembut, sel, lp, bawah, teks, teksM, muat, pjg, ln, lalu, petak, bulat, gbr, panah, satah, kerja, lilit, teksL, baris, lebar, ing, jad, kunci, kes, ep, lukisSoal, terjun, sen, sebutRM };
   G.ANIM = G.ANIM || {};
   G.ALAT.daftar = (nama, K, lain) => { G.ANIM[nama] = (el, N, t) => G.ANIM.teras(el, N, K, t); G.ANIM['_' + nama] = { K, ...lain }; };
 })(typeof window !== 'undefined' ? window : globalThis);
