@@ -149,6 +149,39 @@
     lukisDulang(); lukisMisi();
   }
 
+  // ---------- Butang "Tonton animasi": bawa animasi ke bawah butang ----------
+  // Sesetengah paparan dalam app (contohnya app Claude di Android) tidak menatal ke animasi.
+  // Jadi animasi dipindahkan ke tempat murid sedang melihat, kemudian dimainkan.
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.tx-animgo'); if (!b) return;
+    const box = b.closest('.n-wrap,.mod,#app,body') || document.body, a = box.querySelector('.n-anim');
+    if (!a || !a.querySelector('.tx-tabs')) {
+      if (!b.nextElementSibling || !b.nextElementSibling.classList.contains('tk-ralat')) {
+        const m = document.createElement('p'); m.className = 'tk-ralat';
+        m.textContent = 'Animasi tidak dapat dimuatkan dalam paparan ini' + (ralat.length ? ' (' + ralat[0] + ')' : '') + '. Cuba muat semula halaman atau buka di Chrome.';
+        b.after(m);
+      }
+      return;
+    }
+    if (b.nextElementSibling !== a) {
+      if (!a._asal) {
+        const t = document.createElement('button'); t.type = 'button'; t.className = 'tx-animgo tk-tempat'; t.dataset.tab = '';
+        t.innerHTML = b.innerHTML; a._asal = t; a.before(t);
+      }
+      a._asal.hidden = b === a._asal; b.after(a);
+      a.querySelectorAll('.tk-ralat').forEach(x => x.remove());
+    }
+    setTimeout(() => {
+      try { a.scrollIntoView({ block: 'nearest' }); } catch (x) { }
+      const m = a.querySelector('.tx-mula'); if (m && !m.hidden) m.click();
+      if (!lamban.matches) { a.classList.remove('tk-sorot'); void a.offsetWidth; a.classList.add('tk-sorot'); }
+    }, 60);
+  }, true);
+
+  // Catat ralat skrip animasi supaya mudah dikesan
+  const ralat = [];
+  G.addEventListener('error', e => { if (e && /animasi|nota/.test(e.filename || '')) ralat.push((e.filename || '').split('/').pop().split('?')[0] + ': ' + (e.message || 'ralat')); });
+
   let tunggu = 0;
   const imbas = () => { tunggu = 0; document.querySelectorAll('.tx').forEach(pasang); };
   const ada = n => n.nodeType === 1 && (n.classList.contains('tx-tabs') || (n.tagName !== 'svg' && n.querySelector && n.querySelector('.tx-tabs')));

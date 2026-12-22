@@ -53,3 +53,9 @@
 }
 :fullscreen .tk-misi p{font-size:19px}
 :fullscreen .tk-maskot p{font-size:18px}
+/* Teks kad "Bayangkan…" sentiasa putih walaupun gaya lain cuba mengubahnya */
+.n-intro .n-introtx p{color:#fff!important;opacity:1}
+.tk-ralat{margin:6px 0;padding:8px 12px;border-radius:10px;background:#fff3cd;color:#5c4100;font-size:15px}
+.tk-tempat{opacity:.92}
+@media (prefers-reduced-motion:no-preference){.tk-sorot{animation:tk-sorot 1.2s ease}}
+@keyframes tk-sorot{0%{box-shadow:0 0 0 0 #ffc23d}30%{box-shadow:0 0 0 6px #ffc23d}100%{box-shadow:0 0 0 0 transparent}}
