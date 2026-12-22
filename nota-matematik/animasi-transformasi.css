@@ -82,3 +82,15 @@
 .tx-ls,.tx-lt,.tx-lo{fill:none;stroke:var(--i2);stroke-width:3;stroke-linecap:round}.tx-lt{stroke:var(--i)}.tx-lo{stroke:var(--al)}.tx-ls.tb,.tx-lt.tb{stroke-width:34;opacity:.25}
 .tx-cermin2{stroke:var(--al);stroke-width:2.4;stroke-dasharray:9 5;fill:none}.tx-cincin{fill:none;stroke:var(--i2);stroke-width:2.6}
 .tx-soal{font:600 clamp(18px,2.6vw,22px)/1.5 "Plus Jakarta Sans",system-ui,sans-serif}.tx-huraian .mx,.tx-pilih .mx{font-weight:700}
+/* Graf gerakan */
+.gr-tj{font:700 clamp(16px,2.4vw,21px)/1.35 "Plus Jakarta Sans",system-ui,sans-serif}
+.gr-jalan{fill:#5b6068}.gr-garis{stroke:#fff;stroke-width:1.8;stroke-dasharray:11 9;fill:none;opacity:.85}
+.gr-kd{fill:var(--i)}.gr-kd2{fill:var(--tg)}.gr-cm{fill:#dff1fb}.gr-roda{fill:#23262b}.gr-rim{fill:#c9ced6}
+.gr-bg{fill:none;stroke:#23262b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.gr-org{fill:none;stroke:var(--i);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}.gr-kpl{fill:#c98d62}
+.gr-mt{fill:color-mix(in srgb,var(--o) 10%,transparent);stroke:var(--ink);stroke-width:2}.gr-tk{stroke:var(--ink);stroke-width:1.8;fill:none}.gr-jm{stroke:var(--i);stroke-width:3.6;stroke-linecap:round}.gr-pt{fill:var(--ink)}
+.tx-t.gr-tmp{font-size:13.5px;font-weight:600}.tx-t.gr-lj{font-size:19px}.tx-t.gr-un{font-size:13px;font-weight:600}.tx-t.gr-tik{font-size:14px;font-weight:600}.tx-t.gr-pk{font-size:14px;font-weight:700}.tx-t.gr-lb{font-size:15.5px}
+.gr-g{fill:none;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}.gr-g.naik{stroke:var(--i2)}.gr-g.datar{stroke:var(--al)}.gr-g.turun{stroke:var(--i)}.gr-g.biru{stroke:var(--o)}.gr-g.ungu{stroke:var(--tg)}.gr-g.pudar{opacity:.45}
+.tx-t.naik{fill:var(--i2)}.tx-t.datar{fill:var(--al)}.tx-t.turun{fill:var(--i)}
+.gr-pandu{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;opacity:.5;fill:none}.gr-seg3{stroke:var(--al);stroke-width:2.4;stroke-dasharray:7 4;fill:none}.gr-pr{stroke:var(--tg);stroke-width:3.2;stroke-dasharray:9 6;fill:none}
+.gr-ttk{fill:var(--o);stroke:#fff;stroke-width:2.2}.gr-ttk.dua,.gr-ttk.hantu{fill:var(--tg)}
+.gr-luas{stroke:none;fill:color-mix(in srgb,var(--o) 26%,transparent)}.gr-luas.l1{fill:color-mix(in srgb,var(--i2) 28%,transparent)}.gr-luas.l2{fill:color-mix(in srgb,var(--tg) 24%,transparent)}
