@@ -69,6 +69,7 @@
 
   async function mula() {
     setTop(el('div', { class: 'who' },
+      el('a', { class: 'link', href: 'nota-matematik/', text: '📚 Nota Matematik T4/T5', style: 'color:#fff' }), ' · ',
       el('button', { class: 'link', type: 'button', text: 'Muat semula', style: 'color:#fff', onclick: () => muatDash().then(lukis) }), ' · ',
       el('button', { class: 'link', type: 'button', text: 'Log keluar', style: 'color:#fff', onclick: () => { ss.del(); login(); } })));
     app.innerHTML = '';

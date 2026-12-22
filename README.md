@@ -256,6 +256,14 @@ Markah Kahoot/Wayground tidak direkodkan dalam sistem ini; lihat laporan di lama
 
 ---
 
+## Nota Matematik T4 dan T5 (`nota-matematik/`)
+
+Nota interaktif bersuara bagi Matematik KSSM Tingkatan 4 (Bab 1–10) dan Tingkatan 5 (Bab 1–8): peta minda, gambar,
+butang suara BM, contoh langkah demi langkah, latihan semak sendiri, kad kata kunci dan kuiz pantas. Pautan terus:
+`https://smklangkon.github.io/kuiz-t4/nota-matematik/#t4-1` (tukar `t4-1` kepada tingkatan dan bab, contoh `t5-2`).
+Murid nampak kad **📚 Nota** di muka depan (sebelum dan selepas log masuk); guru nampak pautan di bar atas Laman Guru.
+Isi nota disimpan dalam `nota-matematik/data/nota-t4.json` dan `nota-t5.json`. Tidak perlu Google Sheet.
+
 ## Apa yang murid lihat
 
 1. **Log masuk:** pilih Kelas → pilih Nama → PIN (jika murid itu ada PIN). Sesi disimpan dalam pelayar (bukan PIN) selama 30 hari;

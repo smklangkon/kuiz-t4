@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nota Matematik T4 dan T5</title>
+<meta name="description" content="Nota interaktif bersuara Matematik KSSM Tingkatan 4 dan 5: peta minda, gambar, contoh langkah demi langkah, latihan dan kuiz pantas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nota.css?v=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#14100e);--ink:light-dark(#1d1613,#f6eee6);--mute:light-dark(#6b5d55,#b9aaa0);--card:light-dark(#ffffff,#1f1815);--line:light-dark(#eadfd5,#3a2e28);--sun:#ffc23d;--red:#8c1d2c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:700}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header.top{background:var(--red);color:#fff6ea;padding:26px 0 22px}
+header.top h1{font-size:clamp(30px,5vw,46px)}
+header.top p{margin:8px 0 0;max-width:62ch;opacity:.92}
+header.top a{color:#ffc23d}
+.tabs{display:flex;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
+.tab{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.tab[aria-pressed=true]{background:#0f6e6a;color:#fff;box-shadow:none}
+.babs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-bottom:18px}
+.bb{display:flex;gap:12px;align-items:center;text-align:start;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);padding:10px 14px;font-weight:600;line-height:1.3}
+.bb b{font:700 22px Fraunces,Georgia,serif;color:var(--red)}.bb small{display:block;color:var(--mute);font-weight:600}
+.bb[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:none}.bb[aria-pressed=true] b{color:#ffc23d}.bb[aria-pressed=true] small{color:#ffe7c2}
+#tt{margin:6px 0 4px;font-size:clamp(22px,3.4vw,30px)}
+#app{min-height:40vh}
+footer{margin-top:30px;padding:18px 0;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.pm{margin:6px 0 40px;scroll-margin-top:20px}.pm+.pm{border-top:1px dashed #d8ccc0;padding-top:26px}
+.pmt{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8c1d2c;margin-bottom:10px}
+.pmg{position:relative;display:grid;gap:14px;grid-template-areas:"m" "l" "r"}
+.pmg.wide{grid-template-columns:1fr minmax(170px,230px) 1fr;grid-template-areas:"l m r";column-gap:60px;align-items:center}
+.pml{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pmc{display:flex;flex-direction:column;gap:14px;position:relative;z-index:1;min-width:0}.pmL{grid-area:l}.pmR{grid-area:r}
+.pmg:not(.wide) .pmc{padding-left:32px}
+.pmm{grid-area:m;position:relative;z-index:1;background:#8c1d2c;color:#fff;border-radius:20px;padding:18px 16px;text-align:center;font-size:18px;font-weight:700;line-height:1.3;box-shadow:0 6px 0 #6d1522}
+.pmm b{display:block;font-size:32px;color:#ffc23d;line-height:1.1}
+.pmn{background:color-mix(in srgb,var(--c) 7%,#fff);border:2px solid var(--c);border-radius:14px;padding:10px 14px}
+.pmn h5{margin:0 0 6px;color:var(--c);font-size:16.5px;line-height:1.3}
+.pmn ul{margin:0;padding-left:18px}.pmn li{margin:3px 0;font-size:15px;line-height:1.4}
+.pmn .fig{display:block;width:200px;max-width:100%;height:auto;color:var(--c);margin:2px 0 8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Nota Matematik Tingkatan 4 dan 5</h1>
+<p>Nota mudah dengan peta minda, gambar dan suara. Tekan 🔊 untuk dengar, buka contoh langkah demi langkah, cuba latihan dan kuiz pantas. <a href="../">← Kembali ke kuiz</a></p>
+</div></header>
+<main class="wrap">
+<div class="tabs" role="group" aria-label="Tingkatan"><button type="button" class="tab" data-t="t4" aria-pressed="true">Tingkatan 4</button><button type="button" class="tab" data-t="t5" aria-pressed="false">Tingkatan 5</button></div>
+<div class="babs" id="babs" role="group" aria-label="Pilih bab"></div>
+<h2 id="tt"></h2>
+<div id="app"><p>Memuatkan nota…</p></div>
+</main>
+<footer><div class="wrap">Matematik KSSM · SMK Langkon · Ilustrasi Fluent Emoji (Microsoft, lesen MIT)</div></footer>
+<script src="nota.js?v=1"></script>
+<script>
+{
+const BAB={"Tingkatan 4":["Fungsi dan Persamaan Kuadratik dalam Satu Pemboleh Ubah","Asas Nombor","Penaakulan Logik","Operasi Set","Rangkaian dalam Teori Graf","Ketaksamaan Linear dalam Dua Pemboleh Ubah","Graf Gerakan","Sukatan Serakan Data Tak Terkumpul","Kebarangkalian Peristiwa Bergabung","Matematik Pengguna: Pengurusan Kewangan"],
+"Tingkatan 5":["Ubahan","Matriks","Matematik Pengguna: Insurans","Matematik Pengguna: Percukaian","Kekongruenan, Pembesaran dan Gabungan Transformasi","Nisbah dan Graf Fungsi Trigonometri","Sukatan Serakan Data Terkumpul","Pemodelan Matematik"]};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let fid=0;
+const sv=(w,h,x)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" aria-hidden="true" fill="none" stroke="#3b302a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${x}</svg>`;
+const SH='fill="currentColor" fill-opacity=".35" stroke="none"';
+function venn(m){const id="pv"+(++fid),A='cx="58" cy="46" r="25"',B='cx="88" cy="46" r="25"';
+  let sh="";
+  if(m==="vInt")sh=`<clipPath id="${id}"><circle ${A}/></clipPath><circle ${B} ${SH} clip-path="url(#${id})"/>`;
+  if(m==="vUni")sh=`<g fill="currentColor" opacity=".35"><circle ${A}/><circle ${B}/></g>`;
+  if(m==="vIntC")sh=`<rect x="8" y="8" width="130" height="78" ${SH}/><clipPath id="${id}"><circle ${A}/></clipPath><circle ${B} fill="#fff" stroke="none" clip-path="url(#${id})"/>`;
+  if(m==="vUniC")sh=`<rect x="8" y="8" width="130" height="78" ${SH}/><circle ${A} fill="#fff" stroke="none"/><circle ${B} fill="#fff" stroke="none"/>`;
+  if(m==="vDis")return sv(146,94,`<rect x="8" y="8" width="130" height="78"/><circle cx="46" cy="47" r="22"/><circle cx="100" cy="47" r="22"/><text x="14" y="22" font-size="12" fill="#3b302a" stroke="none">ξ</text><text x="40" y="52" font-size="13" fill="#3b302a" stroke="none">A</text><text x="94" y="52" font-size="13" fill="#3b302a" stroke="none">B</text>`);
+  if(m==="v3"){const a='cx="58" cy="38" r="22"',b='cx="88" cy="38" r="22"',c='cx="73" cy="62" r="22"';
+    return sv(146,94,`<rect x="8" y="4" width="130" height="88"/><clipPath id="${id}"><circle ${b}/></clipPath><g fill="currentColor" opacity=".35"><circle ${a}/><circle ${c} clip-path="url(#${id})"/></g><circle ${a}/><circle ${b}/><circle ${c}/><text x="13" y="18" font-size="12" fill="#3b302a" stroke="none">ξ</text><text x="44" y="34" font-size="12" fill="#3b302a" stroke="none">A</text><text x="96" y="34" font-size="12" fill="#3b302a" stroke="none">B</text><text x="69" y="80" font-size="12" fill="#3b302a" stroke="none">C</text>`)}
+  return sv(146,94,`<rect x="8" y="8" width="130" height="78"/>${sh}<circle ${A}/><circle ${B}/><text x="14" y="22" font-size="12" fill="#3b302a" stroke="none">ξ</text><text x="42" y="50" font-size="13" fill="#3b302a" stroke="none">A</text><text x="96" y="50" font-size="13" fill="#3b302a" stroke="none">B</text>`)}
+const ax=(w,h)=>`<path d="M14 6V${h-14}H${w-6}"/>`;
+const T=(x,y,s,z=10)=>`<text x="${x}" y="${y}" font-size="${z}" fill="#3b302a" stroke="none">${s}</text>`;
+const FIG={
+ para:()=>sv(180,96,`<path d="M12 8Q42 104 72 8" stroke="currentColor" stroke-width="2.4"/>${T(20,78,"a &gt; 0",11)}${T(6,92,"titik minimum",10)}<path d="M104 64Q134 -32 164 64" stroke="currentColor" stroke-width="2.4"/>${T(114,78,"a &lt; 0",11)}${T(96,92,"titik maksimum",10)}`),
+ net:()=>{const P=[[20,20],[70,12],[120,30],[40,70],[100,76]],E=[[0,1],[1,2],[0,3],[1,3],[1,4],[2,4],[3,4]];return sv(140,90,E.map(([a,b])=>`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join("")+P.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="currentColor" stroke="none"/>`).join(""))},
+ tree:()=>{const P=[[70,12],[35,44],[105,44],[15,78],[55,78],[105,78]],E=[[0,1],[0,2],[1,3],[1,4],[2,5]];return sv(140,90,E.map(([a,b])=>`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join("")+P.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="currentColor" stroke="none"/>`).join("")+T(112,16,"pokok",9))},
+ reg:()=>sv(140,96,`<path d="M14 82L14 74L132 15L132 82Z" ${SH}/>${ax(140,96)}<line x1="14" y1="74" x2="132" y2="15" stroke="currentColor" stroke-width="2.2"/>${T(84,26,"y = x + 1",9)}${T(80,72,"y ≤ x + 1",10)}`),
+ sys:()=>sv(140,96,`<path d="M14 82L122 82L68 28Z" ${SH}/>${ax(140,96)}<line x1="14" y1="82" x2="90" y2="6" stroke="currentColor" stroke-width="2"/><line x1="122" y1="82" x2="46" y2="6" stroke="currentColor" stroke-width="2"/>${T(88,16,"y = x",9)}${T(6,16,"x + y = 6",9)}${T(50,94,"rantau R",9)}`),
+ dt:()=>sv(150,96,`${ax(150,96)}<path d="M14 82L56 30L92 30L138 82" stroke="currentColor" stroke-width="2.4"/>${T(2,12,"jarak",9)}${T(118,94,"masa",9)}${T(18,46,"bergerak",9)}${T(60,24,"pegun",9)}${T(100,48,"kembali",9)}`),
+ vt:()=>sv(180,96,`<path d="M14 82L50 30L96 30L138 82Z" ${SH}/>${ax(180,96)}<path d="M14 82L50 30L96 30L138 82" stroke="currentColor" stroke-width="2.4"/>${T(2,12,"laju",9)}${T(148,94,"masa",9)}${T(4,40,"pecutan",9)}${T(52,24,"laju seragam",9)}${T(122,46,"nyahpecutan",9)}${T(56,64,"luas = jarak",9)}`),
+ dot:()=>{let x="";[[1,1],[2,3],[3,4],[4,2],[5,1]].forEach(([c,n])=>{for(let i=0;i<n;i++)x+=`<circle cx="${10+c*24}" cy="${66-i*12}" r="4.5" fill="currentColor" stroke="none"/>`});return sv(150,90,`<line x1="10" y1="74" x2="140" y2="74"/>${[1,2,3,4,5].map(c=>T(7+c*24,88,c)).join("")}${x}`)},
+ box:()=>sv(160,70,`<line x1="12" y1="30" x2="44" y2="30"/><rect x="44" y="14" width="66" height="32" ${SH}/><rect x="44" y="14" width="66" height="32" stroke="currentColor" stroke-width="2"/><line x1="70" y1="14" x2="70" y2="46" stroke="currentColor" stroke-width="2.4"/><line x1="110" y1="30" x2="148" y2="30"/><line x1="12" y1="22" x2="12" y2="38"/><line x1="148" y1="22" x2="148" y2="38"/>${T(4,62,"min",9)}${T(38,62,"Q₁",9)}${T(62,62,"Q₂",9)}${T(104,62,"Q₃",9)}${T(132,62,"maks",9)}`),
+ ptree:()=>sv(196,96,`<path d="M10 48L58 22M10 48L58 74M72 22L116 8M72 22L116 36M72 74L116 60M72 74L116 88"/>${T(61,27,"M",12)}${T(61,79,"B",12)}${T(120,12,"M",11)}${T(120,40,"B",11)}${T(120,64,"M",11)}${T(120,92,"B",11)}${T(14,26,"3/5",10)}${T(14,80,"2/5",10)}${T(80,10,"2/4",9)}${T(80,42,"2/4",9)}${T(134,12,"P(MM) = 3/10",9)}${T(80,62,"3/4",9)}${T(80,92,"1/4",9)}`)
+};
+const fig=f=>!f?"":/^v[A-Z0-9]/.test(f)?venn(f):(FIG[f]?FIG[f]():"");
+
+function drawPeta(){
+  document.querySelectorAll("#app .pmg").forEach(g=>{
+    g.classList.toggle("wide",g.clientWidth>=760);const w=g.classList.contains("wide");
+    const o=g.getBoundingClientRect(),m=g.querySelector(".pmm").getBoundingClientRect(),R=r=>({l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top,y:(r.top+r.bottom)/2-o.top});
+    const M=R(m);let p="";
+    if(w){g.querySelectorAll(".pmn").forEach(n=>{const N=R(n.getBoundingClientRect()),c=n.style.getPropertyValue("--c"),L=n.closest(".pmL"),x0=L?M.l:M.r,x1=L?N.r:N.l,mx=(x0+x1)/2;
+      p+=`<path d="M${x0} ${M.y}C${mx} ${M.y} ${mx} ${N.y} ${x1} ${N.y}" stroke="${c}" stroke-width="3" fill="none"/>`})}
+    else{const ns=[...g.querySelectorAll(".pmn")].map(n=>[R(n.getBoundingClientRect()),n.style.getPropertyValue("--c")]),x=14;
+      if(ns.length)p+=`<path d="M${x} ${M.b}V${ns[ns.length-1][0].y}" stroke="#c9b8aa" stroke-width="3" fill="none"/>`;
+      ns.forEach(([N,c])=>{p+=`<path d="M${x} ${N.y}H${N.l}" stroke="${c}" stroke-width="3" fill="none"/><circle cx="${x}" cy="${N.y}" r="4" fill="${c}"/>`})}
+    g.querySelector(".pml").innerHTML=p;
+  });
+}
+
+const D={};let TG="t4",B=1;
+const L=t=>"Tingkatan "+t.slice(1);
+function babs(){
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===TG));
+  $("#babs").innerHTML=BAB[L(TG)].map((n,i)=>{const d=D[TG]?.[i+1];return `<button type="button" class="bb" data-b="${i+1}" aria-pressed="${B===i+1}"><b>${i+1}</b><span>${esc(n)}<small>${d?"Subtopik "+d.s.map(x=>x.id).join(" · "):""}</small></span></button>`}).join("");
+}
+function show(scroll){
+  babs();const d=D[TG]?.[B];if(!d)return;
+  $("#tt").textContent=`${L(TG)} · Bab ${B}: ${BAB[L(TG)][B-1]}`;
+  NOTA.render($("#app"),d,{t:TG,tajuk:BAB[L(TG)][B-1],fig,soalan:false,next:D[TG][B+1]?B+1:0});
+  requestAnimationFrame(drawPeta);
+  if(history.replaceState)history.replaceState(null,"","#"+TG+"-"+B);
+  if(scroll)$("#tt").scrollIntoView({block:"start"});
+}
+function fromHash(){const m=location.hash.match(/^#(t4|t5)-(\d+)$/);if(m){TG=m[1];B=+m[2]}}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.classList.contains("tab")){NOTA.henti();TG=b.dataset.t;B=1;show()}
+  else if(b.classList.contains("bb")){NOTA.henti();B=+b.dataset.b;show(true)}
+  else if(b.classList.contains("n-nextbab")){NOTA.henti();B=+b.dataset.b;show(true)}
+});
+new ResizeObserver(()=>requestAnimationFrame(drawPeta)).observe($("#app"));
+addEventListener("hashchange",()=>{fromHash();show()});
+fromHash();
+Promise.all(["t4","t5"].map(t=>fetch(`data/nota-${t}.json?v=1`).then(r=>r.json()).then(j=>D[t]=j))).then(()=>show()).catch(()=>$("#app").textContent="Nota tidak dapat dimuatkan. Muat semula laman.");
+}
+</script>
+</body>
+</html>

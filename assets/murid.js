@@ -36,7 +36,8 @@
       el('div', {}, el('h1', { text: 'Kuiz Ulangkaji Matematik Tingkatan 4' }), el('p', { text: 'Jom jawab, semak dan naik ranking! 🚀' }))),
       el('div', { class: 'card' }, steps(1), el('h1', { text: 'Log masuk' }),
       el('p', { class: 'muted', text: 'Langkah 1: pilih kelas anda.' }),
-      r.kelas.length ? box : el('p', { class: 'empty', text: 'Tiada kelas. Guru belum memasukkan senarai murid.' })));
+      r.kelas.length ? box : el('p', { class: 'empty', text: 'Tiada kelas. Guru belum memasukkan senarai murid.' })),
+      el('a', { class: 'card qcard nota-kad', href: 'nota-matematik/', style: 'display:block;text-decoration:none;color:inherit' }, el('h3', { text: '📚 Nota Matematik T4 & T5 🔊' }), el('p', { class: 'muted', text: 'Peta minda, gambar, suara, contoh langkah demi langkah, latihan dan kuiz pantas.' })));
   }
 
   async function pilihNama(kelas) {
@@ -214,6 +215,8 @@
       el('h2', { class: 'section-title', text: 'Kuiz dibuka' }),
       r.buka.length ? el('div', {}, r.buka.map(q => kadKuiz(q, now))) : el('div', { class: 'card empty', text: 'Tiada kuiz dibuka untuk kelas anda sekarang.' }),
       el('div', { class: 'actions' }, el('a', { class: 'btn ghost', href: 'ranking.html?id=semua', text: '🏆 Ranking keseluruhan ' + r.kelas })),
+      el('h2', { class: 'section-title', text: '📚 Nota' }),
+      el('a', { class: 'card qcard nota-kad', href: 'nota-matematik/', style: 'display:block;text-decoration:none;color:inherit' }, el('h3', { text: '📚 Nota Matematik T4 & T5 🔊' }), el('p', { class: 'muted', text: 'Peta minda, gambar, suara, contoh langkah demi langkah, latihan dan kuiz pantas.' })),
       (r.pautan || []).length ? el('h2', { class: 'section-title', text: '🎮 Aktiviti lain' }) : null,
       (r.pautan || []).length ? el('div', {}, r.pautan.map(p => kadPautan(p, now))) : null,
       r.tutup.length ? el('h2', { class: 'section-title', text: 'Kuiz yang sudah ditutup' }) : null,
