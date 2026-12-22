@@ -7,8 +7,8 @@
 <meta name="description" content="Nota interaktif bersuara Matematik KSSM Tingkatan 4 dan 5: peta minda, gambar, contoh langkah demi langkah, latihan dan kuiz pantas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="nota.css?v=8">
-<link rel="stylesheet" href="animasi-transformasi.css?v=8">
+<link rel="stylesheet" href="nota.css?v=10">
+<link rel="stylesheet" href="animasi-transformasi.css?v=10">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffdf8,#14100e);--ink:light-dark(#1d1613,#f6eee6);--mute:light-dark(#6b5d55,#b9aaa0);--card:light-dark(#ffffff,#1f1815);--line:light-dark(#eadfd5,#3a2e28);--sun:#ffc23d;--red:#8c1d2c}
 *{box-sizing:border-box;min-width:0}
@@ -60,20 +60,23 @@ footer{margin-top:30px;padding:18px 0;border-top:1px solid var(--line);color:var
 <div id="app"><p>Memuatkan nota…</p></div>
 </main>
 <footer><div class="wrap">Matematik KSSM · SMK Langkon · Ilustrasi Fluent Emoji (Microsoft, lesen MIT)</div></footer>
-<script src="nota.js?v=8"></script>
-<script src="animasi-alat.js?v=8"></script>
-<script src="animasi-transformasi.js?v=8"></script>
-<script src="animasi-teras.js?v=8"></script>
-<script src="animasi-trigonometri.js?v=8"></script>
-<script src="animasi-matriks.js?v=8"></script>
-<script src="animasi-kuadratik.js?v=8"></script>
-<script src="animasi-gerakan.js?v=8"></script>
-<script src="animasi-ketaksamaan.js?v=8"></script>
-<script src="animasi-ubahan.js?v=8"></script>
-<script src="animasi-asas.js?v=8"></script>
-<script src="animasi-set.js?v=8"></script>
-<script src="animasi-rangkaian.js?v=8"></script>
-<script src="animasi-logik.js?v=8"></script>
+<script src="nota.js?v=10"></script>
+<script src="animasi-alat.js?v=10"></script>
+<script src="animasi-transformasi.js?v=10"></script>
+<script src="animasi-teras.js?v=10"></script>
+<script src="animasi-trigonometri.js?v=10"></script>
+<script src="animasi-matriks.js?v=10"></script>
+<script src="animasi-kuadratik.js?v=10"></script>
+<script src="animasi-gerakan.js?v=10"></script>
+<script src="animasi-ketaksamaan.js?v=10"></script>
+<script src="animasi-ubahan.js?v=10"></script>
+<script src="animasi-asas.js?v=10"></script>
+<script src="animasi-set.js?v=10"></script>
+<script src="animasi-rangkaian.js?v=10"></script>
+<script src="animasi-logik.js?v=10"></script>
+<script src="animasi-serakan.js?v=10"></script>
+<script src="animasi-terkumpul.js?v=10"></script>
+<script src="animasi-kebarangkalian.js?v=10"></script>
 <script>
 {
 const BAB={"Tingkatan 4":["Fungsi dan Persamaan Kuadratik dalam Satu Pemboleh Ubah","Asas Nombor","Penaakulan Logik","Operasi Set","Rangkaian dalam Teori Graf","Ketaksamaan Linear dalam Dua Pemboleh Ubah","Graf Gerakan","Sukatan Serakan Data Tak Terkumpul","Kebarangkalian Peristiwa Bergabung","Matematik Pengguna: Pengurusan Kewangan"],
@@ -146,7 +149,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 new ResizeObserver(()=>requestAnimationFrame(drawPeta)).observe($("#app"));
 addEventListener("hashchange",()=>{fromHash();show()});
 fromHash();
-Promise.all(["t4","t5"].map(t=>fetch(`data/nota-${t}.json?v=8`).then(r=>r.json()).then(j=>D[t]=j))).then(()=>show()).catch(()=>$("#app").textContent="Nota tidak dapat dimuatkan. Muat semula laman.");
+Promise.all(["t4","t5"].map(t=>fetch(`data/nota-${t}.json?v=10`).then(r=>r.json()).then(j=>D[t]=j))).then(()=>show()).catch(()=>$("#app").textContent="Nota tidak dapat dimuatkan. Muat semula laman.");
 }
 </script>
 </body>
