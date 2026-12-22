@@ -111,12 +111,16 @@
     const half = Math.ceil(nodes.length / 2);
     h += `<section class="pm n-peta"><div class="pmt">Peta minda · tekan satu kotak</div><div class="pmg"><svg class="pml" aria-hidden="true"></svg>
       <div class="pmc pmL">${nodes.slice(0, half).join('')}</div><div class="pmm">${pic(d.e, 'n-pmimg')}<b>Bab ${d.n}</b>${esc(ctx.tajuk)}</div><div class="pmc pmR">${nodes.slice(half).join('')}</div></div></section>`;
+    const adaAnim = d.s.find(s => s.anim);
+    if (adaAnim) h += `<button type="button" class="tx-animgo" data-tab="translasi">${pic('cinema')}<span>Tonton animasi: ${esc(adaAnim.animT)}</span></button>`;
     // Subtopik
     d.s.forEach((s, i) => {
       const c = WARNA[i % WARNA.length];
       h += `<section class="n-sec" id="${id(s)}" style="--c:${c}"><header class="n-shead"><span class="n-no">${esc(s.id)}</span><h4>${esc(s.t)}${s.hal ? `<small class="n-hal">Buku teks m/s ${esc(s.hal)}</small>` : ''}</h4>
         ${canSay ? `<button type="button" class="n-main" aria-pressed="false">${SAY}<span>Dengar subtopik ini</span></button>` : ''}</header>`;
       if (s.bayang) h += `<div class="n-bayang" data-t="${esc('Bayangkan. ' + s.bayang)}">${pic('thought-balloon')}<p><b>Bayangkan: </b>${fx(s.bayang)}</p>${btnSay('Bayangkan. ' + s.bayang)}</div>`;
+      if (s.anim) h += `<div class="n-anim" data-anim="${esc(s.anim)}"></div>`;
+      if (s.animgo) h += `<button type="button" class="tx-animgo" data-tab="${esc(s.animgo[0])}">${pic('cinema')}<span>${esc(s.animgo[1])}</span></button>`;
       h += '<div class="n-grid">';
       s.b.forEach(x => {
         const t = x.h + '. ' + x.c.join('. ');
@@ -160,6 +164,9 @@
     h += `<div class="n-end">${ctx.soalan ? `<button type="button" class="pmgo" data-q="${d.n}" data-t="${ctx.t}">Buka soalan modul bab ini</button>` : ''}${ctx.next ? `<button type="button" class="n-nextbab" data-b="${ctx.next}">Nota bab seterusnya ›</button>` : ''}</div>`;
     box.innerHTML = h;
     bind(box);
+    const el = box.querySelector('.n-anim');
+    animasi = null;
+    try { if (el) animasi = window.ANIM?.[el.dataset.anim]?.(el, window.NOTA) || null; } catch (e) { console.error(e); el.remove(); }
     if (!box.querySelector('.n-atas')) {
       const a = document.createElement('button');
       a.type = 'button'; a.className = 'n-atas'; a.setAttribute('aria-label', 'Kembali ke peta minda'); a.textContent = '⬆️';
@@ -167,7 +174,7 @@
     }
   }
 
-  let ikat = false;
+  let ikat = false, animasi = null;
   function bind(box) {
     if (ikat) return; ikat = true;
     const scr = el => el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -236,6 +243,7 @@
         cakap([{ t: (ok ? 'Betul! ' : 'Jawapan betul ialah ' + 'ABCD'[+m.dataset.a] + '. ') + m.dataset.e }]);
         return;
       }
+      if (b.classList.contains('tx-animgo')) { const a = box.querySelector('.n-anim'); if (a) { animasi?.buka(b.dataset.tab); scr(a); } return; }
       if (b.classList.contains('n-go')) { scr(document.getElementById(b.dataset.j)); return; }
       if (b.classList.contains('n-up') || b.classList.contains('n-atas')) { henti(); scr(box.querySelector('.n-peta') || box); return; }
     });
@@ -243,5 +251,5 @@
     addEventListener('scroll', atas, { passive: true });
   }
 
-  window.NOTA = { render, henti, semak, bacaan };
+  window.NOTA = { render, henti, semak, bacaan, cakap, fx, pic };
 })();
