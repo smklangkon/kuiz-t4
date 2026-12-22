@@ -168,7 +168,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 new ResizeObserver(()=>requestAnimationFrame(drawPeta)).observe($("#app"));
 addEventListener("hashchange",()=>{fromHash();show()});
 fromHash();
-Promise.all(["t4","t5"].map(t=>fetch(`data/nota-${t}.json?v=19`).then(r=>r.json()).then(j=>D[t]=j))).then(()=>show(false,!location.hash)).catch(()=>$("#app").textContent="Nota tidak dapat dimuatkan. Muat semula laman.");
+Promise.all(["t4","t5"].map(t=>fetch(`data/nota-${t}.json?v=20`).then(r=>r.json()).then(j=>D[t]=j))).then(()=>show(false,!location.hash)).catch(()=>$("#app").textContent="Nota tidak dapat dimuatkan. Muat semula laman.");
 }
 </script>
 </body>
