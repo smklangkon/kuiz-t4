@@ -66,3 +66,13 @@
 .tx-pusat .gelang{fill:none;stroke:var(--al);stroke-width:2.4}.tx-pusat .isi{fill:var(--al)}.tx-pusat .tx-t{fill:var(--al)}
 .tx-kira rect{fill:var(--al)}.tx-kira .tx-t{fill:light-dark(#fff,#2a1a00);stroke:none}
 @media print{.tx-kawal,.tx-mula,.tx-tabs,.tx-cip,.tx-ubah{display:none!important}}
+/* Teras lebar + graf trigonometri */
+.tx-lebar .tx-satah svg{aspect-ratio:auto;max-height:none}.tx-lebar .tx-satah .tx-mula{bottom:8%}
+.tx-pers{min-height:44px;margin-bottom:6px;text-align:center;font:700 clamp(24px,4.4vw,34px)/1.25 Fraunces,Georgia,serif}.tx-pers i{font-style:normal;border-radius:8px;padding:0 5px}
+.tx-pers .pa{color:var(--i)}.tx-pers .pb{color:var(--tg)}.tx-pers .pc{color:var(--i2)}.tx-pers i.on{background:color-mix(in srgb,#ffc23d 45%,transparent)}
+.tx-lebar .tx-pilih button{justify-content:center;font-size:17px;text-align:center}
+.tx-garis1,.tx-garis2,.tx-garis3,.tx-asal{fill:none;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round;stroke:var(--i)}.tx-garis2{stroke:var(--i2)}.tx-garis3{stroke:var(--tg)}.tx-asal{stroke:var(--o);stroke-width:2;stroke-dasharray:6 5;opacity:.75}
+.tx-asim{stroke:var(--mute);stroke-width:1.4;stroke-dasharray:5 5;fill:none}.tx-seimbang{stroke:var(--al);stroke-width:2;stroke-dasharray:9 5;fill:none}
+.tx-bulat{fill:color-mix(in srgb,var(--o) 10%,transparent);stroke:var(--o);stroke-width:2.4}.tx-halus{stroke:var(--mute);stroke-width:1;fill:none}.tx-jejari{stroke:var(--o);stroke-width:2.6;fill:none}.tx-nilai{stroke:var(--al);stroke-width:5;stroke-linecap:round;fill:none}
+.tx-t.r{fill:var(--i)}.tx-t.h{fill:var(--i2)}.tx-t.u{fill:var(--tg)}
+@media(max-width:520px){.tx-lebar .tx-tik{font-size:15px}.tx-lebar .tx-t{font-size:17px}}

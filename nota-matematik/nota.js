@@ -112,7 +112,7 @@
     h += `<section class="pm n-peta"><div class="pmt">Peta minda · tekan satu kotak</div><div class="pmg"><svg class="pml" aria-hidden="true"></svg>
       <div class="pmc pmL">${nodes.slice(0, half).join('')}</div><div class="pmm">${pic(d.e, 'n-pmimg')}<b>Bab ${d.n}</b>${esc(ctx.tajuk)}</div><div class="pmc pmR">${nodes.slice(half).join('')}</div></div></section>`;
     const adaAnim = d.s.find(s => s.anim);
-    if (adaAnim) h += `<button type="button" class="tx-animgo" data-tab="translasi">${pic('cinema')}<span>Tonton animasi: ${esc(adaAnim.animT)}</span></button>`;
+    if (adaAnim) h += `<button type="button" class="tx-animgo" data-tab="">${pic('cinema')}<span>Tonton animasi: ${esc(adaAnim.animT)}</span></button>`;
     // Subtopik
     d.s.forEach((s, i) => {
       const c = WARNA[i % WARNA.length];
@@ -243,7 +243,7 @@
         cakap([{ t: (ok ? 'Betul! ' : 'Jawapan betul ialah ' + 'ABCD'[+m.dataset.a] + '. ') + m.dataset.e }]);
         return;
       }
-      if (b.classList.contains('tx-animgo')) { const a = box.querySelector('.n-anim'); if (a) { animasi?.buka(b.dataset.tab); scr(a); } return; }
+      if (b.classList.contains('tx-animgo')) { const a = box.querySelector('.n-anim'); if (a) { if (b.dataset.tab) animasi?.buka(b.dataset.tab); scr(a); } return; }
       if (b.classList.contains('n-go')) { scr(document.getElementById(b.dataset.j)); return; }
       if (b.classList.contains('n-up') || b.classList.contains('n-atas')) { henti(); scr(box.querySelector('.n-peta') || box); return; }
     });
