@@ -9,7 +9,7 @@
   const pch = '(?:\\([^()]*\\)|[0-9]+(?:\\.[0-9]+)?|[A-Za-zθαπσ][²³ⁿ]?|√)';
   const PCH = new RegExp('(^|[\\s(=−+×÷∝"])(' + pch + '{1,4})/(' + pch + '{1,3})(?![A-Za-z0-9/])', 'g');
   const bukanPch = (a, b) => /^(km|m|cm)$/.test(a) || (a === '80' && b === '20') || /[A-Za-z]{3}/.test(a.replace(/\([^()]*\)/g, '') + ' ' + b.replace(/\([^()]*\)/g, ''));
-  const operan = w => /^["(]*[−±√∣]*(RM)?[^A-Za-z]*$/.test(w) || /^["(]*[−√∣∠]?\d*(\.\d+)?[A-Za-zθαπσΣ]{1,2}[²³ⁿ⁻¹′₀-₉ᵢⱼ̄∣)\]}.,;:?!"°]*$/.test(w) || /^(P|n)\(.*\)?[.,;:?"]*$/.test(w) || /[\uE000-\uF8FF]/.test(w);
+  const operan = w => /^["(]*[−±√∣]*(RM)?[^A-Za-z]*$/.test(w) || /^["(]*[−√∣∠]?\d*(\.\d+)?[A-Za-zθαπσΣ]{1,2}[²³ⁿ⁻¹′₀-₉ᵢⱼ̄∣)\]}.,;:?!"°]*$/.test(w) || /^(P|n)[(\[].*\)?[.,;:?"]*$/.test(w) || /[\uE000-\uF8FF]/.test(w);
   const PUA = /[\uE000-\uF8FF]/g, lebar = x => x.length + 5 * (x.match(PUA) || []).length; // matriks dan pecahan dikira selebar 6 aksara
   function rapat(t) {
     t = t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + SP).replace(/(\d) (?=(?:cm|km|kg|m|liter|jam|hari|minit|bulan|tahun|kali|unsur)(?![A-Za-z]))/g, '$1' + SP);
