@@ -7,7 +7,7 @@
   const nm = n => String(Math.round(n * 100) / 100).replace('-', '−');
 
   function teras(el, N, K, mula) {
-    const kaya = s => N.fx(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), lamban = matchMedia('(prefers-reduced-motion: reduce)');
+    const kaya = s => N.fx(String(s).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), lamban = matchMedia('(prefers-reduced-motion: reduce)');
     const st = { tab: mula || K.tab[0][0], suara: true, main: false, semua: false, i: 0, u: 0, kes: {}, z: {}, cam: { sus: [], n: 0, betul: 0, jawab: null } };
     for (const [t, a] of Object.entries(K.kes)) { st.kes[t] = 0; st.z[t] = { ...a[0].z }; }
     let A = null, raf = 0, lama = 0, tahan = 0, kap = '';
